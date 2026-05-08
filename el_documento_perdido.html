@@ -1,0 +1,4089 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>El Documento Perdido — Archivo General de Indias</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Special+Elite&display=swap');
+
+:root {
+  --ink: #12100a;
+  --parchment: #f0e6cc;
+  --parchment2: #ddd0aa;
+  --gold: #b8860b;
+  --gold2: #d4a520;
+  --rust: #8b3a2a;
+  --sepia: #6b4423;
+  --dark: #0e0b07;
+  --dark2: #1a1408;
+  --dark3: #241c0e;
+  --shadow: rgba(0,0,0,0.7);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:var(--dark);
+  font-family:'EB Garamond',Georgia,serif;
+  color:var(--parchment);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── FULLSCREEN MODE ── */
+body.fullscreen-mode {
+  cursor: none;
+}
+body.fullscreen-mode:hover {
+  cursor: default;
+}
+
+/* ── GAME OVER ── */
+#gameover-screen {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0);
+  z-index: 8000;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+  padding: 30px;
+  transition: background 1.5s ease;
+}
+#gameover-screen.show { display: flex; }
+#gameover-screen.dark { background: rgba(0,0,0,0.93); }
+
+.go-icon { font-size: 52px; opacity: 0; transition: opacity 1s ease 0.8s; }
+#gameover-screen.dark .go-icon { opacity: 1; }
+.go-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(20px, 4vw, 36px);
+  color: var(--rust);
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  opacity: 0; transition: opacity 1s ease 1.2s;
+  text-shadow: 0 0 30px rgba(139,58,42,0.6);
+}
+#gameover-screen.dark .go-title { opacity: 1; }
+.go-rule { width: 180px; height: 1px; background: linear-gradient(to right, transparent, var(--rust), transparent);
+  opacity: 0; transition: opacity 1s ease 1.5s; }
+#gameover-screen.dark .go-rule { opacity: 1; }
+.go-text {
+  max-width: 500px;
+  font-size: clamp(15px, 2vw, 18px);
+  font-style: italic;
+  color: var(--parchment);
+  line-height: 1.85;
+  opacity: 0; transition: opacity 1s ease 1.8s;
+}
+#gameover-screen.dark .go-text { opacity: 1; }
+.go-btns {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  opacity: 0; transition: opacity 1s ease 2.4s;
+}
+#gameover-screen.dark .go-btns { opacity: 1; }
+.btn-go-retry {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 11px; letter-spacing: 0.2em;
+  color: var(--ink); background: var(--gold);
+  border: none; padding: 12px 32px; cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-go-retry:hover { background: var(--gold2); }
+.btn-go-start {
+  font-family: 'Special Elite', cursive;
+  font-size: 10px; letter-spacing: 0.2em;
+  color: var(--parchment2);
+  background: none; border: 1px solid rgba(184,134,11,0.35);
+  padding: 12px 24px; cursor: pointer; transition: all 0.2s;
+}
+.btn-go-start:hover { border-color: var(--gold); color: var(--gold); }
+
+
+/* ── BOTÓN MÚSICA ── */
+#music-btn {
+  position: fixed;
+  bottom: 16px; left: 16px;
+  background: rgba(14,11,7,0.88);
+  border: 1px solid rgba(184,134,11,0.4);
+  color: var(--gold);
+  font-family: 'Special Elite', cursive;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  padding: 7px 16px;
+  cursor: pointer;
+  z-index: 9000;
+  transition: all 0.2s;
+  opacity: 0.6;
+}
+#music-btn:hover { opacity: 1; border-color: var(--gold); }
+
+/* ── ESTADÍSTICAS / PROGRESO ── */
+#stats-screen {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.94);
+  z-index: 8500;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 0;
+  padding: 24px 20px;
+  text-align: center;
+}
+#stats-screen.show { display: flex; }
+
+.stats-header {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(13px,2.5vw,20px);
+  color: var(--gold);
+  letter-spacing: 0.18em;
+  margin-bottom: 6px;
+}
+.stats-sub {
+  font-family: 'Special Elite', cursive;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--parchment2);
+  margin-bottom: 20px;
+}
+.stats-rule {
+  width: clamp(160px,50vw,320px); height: 1px;
+  background: linear-gradient(to right,transparent,var(--gold),transparent);
+  margin-bottom: 22px;
+}
+
+/* Círculo de progreso */
+.progress-ring-wrap {
+  position: relative;
+  width: 160px; height: 160px;
+  margin: 0 auto 18px;
+}
+.progress-ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(184,134,11,0.15); stroke-width: 10; }
+.ring-fill {
+  fill: none; stroke: var(--gold); stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1);
+}
+.ring-fill.dead { stroke: var(--rust); }
+.ring-pct {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.ring-num {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(28px,6vw,42px);
+  color: var(--gold);
+  line-height: 1;
+}
+.ring-num.dead { color: var(--rust); }
+.ring-label {
+  font-family: 'Special Elite', cursive;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--parchment2);
+  margin-top: 2px;
+}
+
+/* Barras de categoría */
+.stats-cats {
+  width: 100%; max-width: 380px;
+  margin: 0 auto 20px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.stat-cat {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Special Elite', cursive;
+}
+.cat-label {
+  font-size: 13px; letter-spacing: 0.1em;
+  color: var(--parchment2); width: 120px; text-align: right;
+  flex-shrink: 0;
+}
+.cat-bar-wrap {
+  flex: 1; height: 6px;
+  background: rgba(255,255,255,0.07);
+  position: relative;
+}
+.cat-bar {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 1.5s cubic-bezier(.4,0,.2,1);
+}
+.cat-bar.dead { background: var(--rust); }
+.cat-pct {
+  font-size: 13px; color: var(--parchment2);
+  width: 38px; text-align: left; flex-shrink: 0;
+}
+
+/* Nodos visitados */
+.stats-visited {
+  font-family: 'Special Elite', cursive;
+  font-size: 13px; letter-spacing: 0.12em;
+  color: rgba(240,230,204,0.4);
+  margin-bottom: 18px;
+}
+
+/* Mensaje narrativo */
+.stats-msg {
+  max-width: 420px;
+  font-family: 'EB Garamond',Georgia,serif;
+  font-size: clamp(16px,2.2vw,19px);
+  font-style: italic;
+  color: var(--parchment);
+  line-height: 1.8;
+  margin-bottom: 22px;
+  padding: 0 10px;
+}
+
+.stats-btns {
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+}
+.btn-stats-retry {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 11px; letter-spacing: 0.18em;
+  color: var(--ink); background: var(--gold);
+  border: none; padding: 12px 28px; cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-stats-retry:hover { background: var(--gold2); }
+.btn-stats-start {
+  font-family: 'Special Elite', cursive;
+  font-size: 10px; letter-spacing: 0.18em;
+  color: var(--parchment2);
+  background: none; border: 1px solid rgba(184,134,11,0.35);
+  padding: 12px 20px; cursor: pointer; transition: all 0.2s;
+}
+.btn-stats-start:hover { border-color: var(--gold); color: var(--gold); }
+
+#fs-btn {
+  position: fixed;
+  bottom: 16px; right: 16px;
+  background: rgba(14,11,7,0.85);
+  border: 1px solid rgba(184,134,11,0.4);
+  color: var(--gold);
+  font-family: 'Special Elite', cursive;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  padding: 6px 12px;
+  cursor: pointer;
+  z-index: 9000;
+  transition: all 0.2s;
+  opacity: 0.5;
+}
+#fs-btn:hover { opacity: 1; border-color: var(--gold); }
+
+#fs-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--dark);
+  z-index: 9990;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  text-align: center;
+  padding: 30px;
+}
+#fs-overlay.show { display: flex; }
+
+.fs-icon { font-size: 48px; color: var(--gold); animation: pulse 2s ease infinite; }
+.fs-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(16px, 3vw, 26px);
+  color: var(--gold);
+  letter-spacing: 0.15em;
+}
+.fs-sub {
+  font-family: 'Special Elite', cursive;
+  font-size: 12px;
+  letter-spacing: 0.25em;
+  color: var(--parchment2);
+}
+.fs-rule { width: 200px; height: 1px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+.fs-desc {
+  max-width: 420px;
+  font-size: clamp(14px, 2vw, 17px);
+  font-style: italic;
+  color: var(--parchment);
+  line-height: 1.8;
+}
+.btn-fs {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  background: var(--gold);
+  border: none;
+  padding: 14px 44px;
+  cursor: pointer;
+  transition: background 0.25s, box-shadow 0.25s;
+  margin-top: 8px;
+}
+.btn-fs:hover { background: var(--gold2); box-shadow: 0 0 28px rgba(184,134,11,0.45); }
+.btn-fs-skip {
+  background: none;
+  border: 1px solid rgba(184,134,11,0.3);
+  color: var(--parchment2);
+  font-family: 'Special Elite', cursive;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-fs-skip:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ── GRAIN OVERLAY ── */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9998;opacity:0.6;
+}
+
+/* ── PANTALLA TÍTULO ── */
+#screen-title{
+  position:fixed;inset:0;
+  background:var(--dark);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:500;padding:30px 20px;text-align:center;gap:0;
+}
+#screen-title.off{display:none;}
+
+.t-anchor{font-size:42px;color:var(--gold);line-height:1;margin-bottom:18px;
+  animation:pulse 3s ease infinite;}
+@keyframes pulse{0%,100%{opacity:1;text-shadow:0 0 20px rgba(184,134,11,0.4);}
+  50%{opacity:0.75;text-shadow:0 0 40px rgba(184,134,11,0.7);}}
+
+.t-main{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(22px,5vw,46px);
+  color:var(--gold);
+  letter-spacing:0.06em;line-height:1.2;
+  text-shadow:0 2px 30px rgba(184,134,11,0.35);
+  margin-bottom:6px;
+}
+.t-sub{
+  font-family:'Special Elite',cursive;
+  font-size:clamp(10px,2vw,14px);
+  letter-spacing:0.35em;
+  color:var(--parchment2);
+  margin-bottom:28px;
+}
+.t-rule{
+  width:clamp(160px,40vw,300px);height:1px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin-bottom:26px;
+}
+.t-blurb{
+  max-width:540px;
+  font-size:clamp(17px,2.4vw,21px);
+  font-style:italic;
+  color:var(--parchment);
+  line-height:1.85;
+  margin-bottom:32px;
+}
+.t-note{
+  font-size:14px;
+  color:rgba(240,230,204,0.35);
+  max-width:480px;line-height:1.7;margin-bottom:28px;
+}
+.btn-start{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(13px,2vw,16px);
+  letter-spacing:0.18em;
+  color:var(--ink);
+  background:var(--gold);
+  border:none;
+  padding:14px 44px;
+  cursor:pointer;
+  transition:background 0.25s,box-shadow 0.25s;
+}
+.btn-start:hover{background:var(--gold2);box-shadow:0 0 28px rgba(184,134,11,0.45);}
+
+/* ── LAYOUT JUEGO ── */
+#game{
+  max-width:860px;margin:0 auto;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  padding:16px;
+}
+
+/* ── ESCENA CANVAS ── */
+#scene-wrap{
+  position:relative;width:100%;
+  aspect-ratio:16/7;
+  border:1px solid rgba(184,134,11,0.5);
+  overflow:hidden;flex-shrink:0;
+  background:var(--dark);
+}
+#scene-canvas{display:block;width:100%;height:100%;}
+.scene-vignette{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 45%,rgba(14,11,7,0.92) 100%);
+  pointer-events:none;
+}
+#scene-label{
+  position:absolute;bottom:12px;left:16px;
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(12px,1.9vw,16px);
+  color:var(--gold);
+  letter-spacing:0.15em;
+  text-shadow:0 0 16px rgba(184,134,11,0.6);
+}
+#year-badge{
+  position:absolute;top:10px;right:14px;
+  font-family:'Special Elite',cursive;
+  font-size:clamp(12px,1.6vw,14px);
+  letter-spacing:0.15em;
+  color:var(--parchment2);
+  background:rgba(14,11,7,0.75);
+  padding:3px 10px;
+  border:1px solid rgba(184,134,11,0.3);
+}
+
+/* ── PANEL TEXTO ── */
+#text-panel{
+  background:linear-gradient(160deg,var(--dark2) 0%,var(--dark) 100%);
+  border:1px solid rgba(184,134,11,0.4);border-top:none;
+  padding:24px 28px 16px;
+  flex:1;
+  display:flex;flex-direction:column;
+  gap:12px;
+}
+#text-panel::before{
+  content:'';display:block;width:100%;height:1px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin-bottom:4px;flex-shrink:0;
+}
+
+#story-box{
+  min-height:100px;max-height:240px;
+  overflow-y:auto;
+  padding-right:6px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--sepia) transparent;
+}
+#story-box::-webkit-scrollbar{width:3px;}
+#story-box::-webkit-scrollbar-thumb{background:var(--sepia);}
+
+.s-para{
+  font-size:clamp(17px,2.2vw,20px);
+  line-height:1.8;
+  color:var(--parchment);
+  margin-bottom:10px;
+  opacity:0;transform:translateY(6px);
+  transition:opacity 0.5s ease,transform 0.5s ease;
+}
+.s-para.show{opacity:1;transform:none;}
+.s-para em{color:var(--gold2);font-style:italic;}
+.s-para strong{color:var(--parchment2);font-weight:600;}
+.s-para.player-line{color:var(--parchment2);font-style:italic;font-size:clamp(13px,1.8vw,16px);}
+.s-para.info-line{color:var(--gold2);font-size:clamp(12px,1.7vw,15px);font-style:italic;border-left:2px solid var(--gold);padding-left:10px;}
+
+/* ── OPCIONES ── */
+#opts{display:flex;flex-direction:column;gap:7px;flex-shrink:0;}
+
+/* ── CONTINUAR ── */
+#continue-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 4px;
+  flex-shrink: 0;
+}
+#continue-hint.show { display: flex; }
+.continue-key {
+  font-family: 'Special Elite', cursive;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--parchment2);
+  opacity: 0;
+  animation: continueFlash 1.4s ease infinite;
+}
+.continue-icon {
+  font-size: 16px;
+  color: var(--gold);
+  opacity: 0;
+  animation: continueFlash 1.4s ease 0.3s infinite;
+}
+@keyframes continueFlash {
+  0%,100% { opacity: 0.2; }
+  50%      { opacity: 0.9; }
+}
+.opt{
+  background:transparent;
+  border:1px solid rgba(107,68,35,0.55);
+  color:var(--parchment);
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:clamp(16px,2.1vw,19px);
+  padding:11px 16px 11px 32px;
+  text-align:left;cursor:pointer;
+  position:relative;
+  transition:all 0.2s;
+  line-height:1.4;
+}
+.opt::before{
+  content:'›';position:absolute;left:12px;top:50%;
+  transform:translateY(-50%);
+  color:var(--gold);font-size:22px;
+  transition:left 0.2s;
+}
+.opt:hover{background:rgba(184,134,11,0.09);border-color:var(--gold);color:var(--gold2);}
+.opt:hover::before{left:14px;}
+.opt:disabled{opacity:0.35;cursor:default;}
+
+/* ── BARRA INFERIOR ── */
+#statusbar{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:6px;
+  border-top:1px solid rgba(107,68,35,0.35);
+  padding-top:8px;
+  font-family:'Special Elite',cursive;
+  font-size:13px;letter-spacing:0.12em;
+  color:var(--parchment2);flex-shrink:0;
+}
+#loc-txt{color:var(--gold);}
+#inv-btn{
+  background:none;border:1px solid rgba(107,68,35,0.5);
+  color:var(--parchment2);font-family:'Special Elite',cursive;
+  font-size:13px;letter-spacing:0.12em;
+  padding:5px 14px;cursor:pointer;transition:all 0.2s;
+}
+#inv-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ── MODAL GENÉRICO ── */
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.82);
+  z-index:200;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.modal.open{display:flex;}
+.modal-box{
+  background:var(--dark2);
+  border:1px solid var(--gold);
+  max-width:620px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  padding:28px 26px;
+  position:relative;
+  scrollbar-width:thin;scrollbar-color:var(--sepia) transparent;
+}
+.modal-box::-webkit-scrollbar{width:3px;}
+.modal-box::-webkit-scrollbar-thumb{background:var(--sepia);}
+.modal-close{
+  position:absolute;top:10px;right:14px;
+  background:none;border:none;font-size:20px;
+  color:var(--gold);cursor:pointer;
+}
+.modal-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:14px;color:var(--gold);
+  letter-spacing:0.15em;margin-bottom:16px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(107,68,35,0.5);
+}
+
+/* ── INVENTARIO ── */
+.inv-item{
+  border:1px solid rgba(107,68,35,0.4);
+  padding:10px 12px;margin-bottom:8px;
+  cursor:pointer;transition:all 0.2s;
+}
+.inv-item:hover{border-color:var(--gold);background:rgba(184,134,11,0.06);}
+.inv-item b{display:block;font-size:15px;color:var(--parchment);margin-bottom:2px;}
+.inv-item span{font-size:13px;color:var(--parchment2);font-style:italic;}
+.inv-empty{font-size:14px;color:var(--parchment2);font-style:italic;padding:8px 0;}
+
+/* ── DOCUMENTO PERGAMINO ── */
+#modal-doc .modal-box{
+  background:var(--parchment);
+  color:var(--ink);
+}
+.doc-paper-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:13px;text-align:center;
+  color:var(--sepia);
+  margin-bottom:18px;line-height:1.6;
+}
+.doc-paper-body{
+  font-family:'Special Elite',cursive;
+  font-size:13px;line-height:2;
+  color:var(--ink);text-align:justify;
+}
+.doc-paper-body p{margin-bottom:14px;}
+.doc-paper-body em{font-style:italic;}
+.doc-seal{text-align:center;font-size:32px;margin:10px 0;opacity:0.5;}
+#modal-doc .modal-close{color:var(--sepia);}
+#modal-doc .modal-close:hover{color:var(--ink);}
+
+/* ── TRANSICIÓN ── */
+#curtain{
+  position:fixed;inset:0;background:var(--dark);
+  z-index:400;opacity:0;pointer-events:none;
+  transition:opacity 0.55s ease;
+}
+#curtain.show{opacity:1;pointer-events:all;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:550px){
+  #game{padding:8px;}
+  #text-panel{padding:14px 14px 10px;}
+  #scene-wrap{aspect-ratio:4/3;}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MINIJUEGOS
+══════════════════════════════════════════════════════════════ */
+#minigame-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.96);
+  z-index: 7000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+#minigame-overlay.show { display: flex; }
+
+.mg-header {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(12px,2.5vw,18px);
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+.mg-sub {
+  font-family: 'Special Elite', cursive;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--parchment2);
+  text-align: center;
+}
+
+.mg-hud {
+  display: flex;
+  gap: 24px;
+  font-family: 'Special Elite', cursive;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--parchment);
+}
+.mg-hud span { display: flex; align-items: center; gap: 6px; }
+.mg-hud .val { color: var(--gold); font-size: 16px; font-weight: bold; }
+.mg-hud .val.danger { color: var(--rust); }
+
+/* Canvas del minijuego */
+#mg-canvas {
+  border: 1px solid rgba(184,134,11,0.5);
+  display: block;
+  max-width: 100%;
+  touch-action: none;
+  cursor: none;
+}
+
+.mg-controls {
+  font-family: 'Special Elite', cursive;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: rgba(240,230,204,0.35);
+  text-align: center;
+}
+
+/* Timer bar */
+.mg-timer-wrap {
+  width: min(480px, 90vw);
+  height: 6px;
+  background: rgba(255,255,255,0.07);
+}
+.mg-timer-bar {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.1s linear, background 0.3s;
+}
+.mg-timer-bar.danger { background: var(--rust); }
+
+/* Resultado minijuego */
+#mg-result {
+  display: none;
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.88);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 20px;
+}
+#mg-result.show { display: flex; }
+.mg-result-icon { font-size: 48px; }
+.mg-result-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(16px,3vw,24px);
+  letter-spacing: 0.1em;
+}
+.mg-result-title.win  { color: var(--gold); }
+.mg-result-title.lose { color: var(--rust); }
+.mg-result-msg {
+  max-width: 380px;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: clamp(14px,2vw,17px);
+  font-style: italic;
+  color: var(--parchment);
+  line-height: 1.75;
+}
+.mg-result-btn {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 12px; letter-spacing: 0.18em;
+  color: var(--ink); background: var(--gold);
+  border: none; padding: 12px 32px; cursor: pointer;
+  transition: background 0.2s;
+}
+.mg-result-btn:hover { background: var(--gold2); }
+
+</style>
+</head>
+<body>
+
+<!-- ══ TÍTULO ══ -->
+<div id="screen-title">
+  <div class="t-anchor">⚓</div>
+  <div class="t-main">El Documento<br>Perdido</div>
+  <div class="t-sub">ARCHIVO GENERAL DE INDIAS · SEVILLA · 1535</div>
+  <div class="t-rule"></div>
+  <div class="t-blurb">
+    Un legajo sin catalogar. Una fecha imposible. Y la certeza de que si lo abres,<br>ya no podrás cerrar los ojos ante lo que ocurrió.
+  </div>
+  <div class="t-note">
+    Aventura gráfica basada en hechos históricos reales. Pedro de Mendoza llegó al Río de la Plata en 1536 con 11 navíos y más de 1.500 hombres. Los querandíes llevaban siglos viviendo en esas tierras.
+  </div>
+  <button class="btn-start" onclick="boot()">COMENZAR LA INVESTIGACIÓN</button>
+</div>
+
+<!-- ══ MÚSICA ══ -->
+<button id="music-btn" onclick="toggleMusic()">♪ MÚSICA: OFF</button>
+
+<!-- ══ PANTALLA FULLSCREEN ══ -->
+<div id="fs-overlay" class="show">
+  <div class="fs-icon">⚓</div>
+  <div class="fs-title">El Documento Perdido</div>
+  <div class="fs-sub">ARCHIVO GENERAL DE INDIAS · SEVILLA · 1536</div>
+  <div class="fs-rule"></div>
+  <div class="fs-desc">
+    Para una experiencia completa, el juego se recomienda en pantalla completa.
+  </div>
+  <button class="btn-fs" onclick="enterFullscreen()">⛶ PANTALLA COMPLETA</button>
+  <button class="btn-fs-skip" onclick="skipFullscreen()">Continuar en ventana</button>
+</div>
+
+<!-- BOTÓN FLOTANTE FULLSCREEN -->
+<button id="fs-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶ PANTALLA COMPLETA</button>
+
+<!-- ══ ESTADÍSTICAS ══ -->
+<div id="stats-screen">
+  <div class="stats-header" id="stats-title">EXPEDICIÓN CONCLUIDA</div>
+  <div class="stats-sub" id="stats-sub">Archivo General de Indias · Sevilla</div>
+  <div class="stats-rule"></div>
+
+  <div class="progress-ring-wrap">
+    <svg width="160" height="160" viewBox="0 0 160 160">
+      <circle class="ring-bg" cx="80" cy="80" r="70"/>
+      <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="70"
+        stroke-dasharray="439.82" stroke-dashoffset="439.82"/>
+    </svg>
+    <div class="ring-pct">
+      <span class="ring-num" id="ring-num">0%</span>
+      <span class="ring-label">COMPLETADO</span>
+    </div>
+  </div>
+
+  <div class="stats-cats" id="stats-cats"></div>
+  <div class="stats-visited" id="stats-visited"></div>
+  <div class="stats-msg" id="stats-msg"></div>
+
+  <div class="stats-btns">
+    <button class="btn-stats-retry" id="stats-retry-btn">CONTINUAR</button>
+    <button class="btn-stats-start" onclick="restartFromStats()">VOLVER AL INICIO</button>
+  </div>
+</div>
+
+
+<!-- ══ MINIJUEGOS ══ -->
+<div id="minigame-overlay">
+  <div class="mg-header" id="mg-title">LIMPIA LA BODEGA</div>
+  <div class="mg-sub"   id="mg-sub">Mueve el personaje y recoge todos los elementos</div>
+  <div class="mg-hud">
+    <span>⏱ TIEMPO <span class="val" id="mg-time">30</span></span>
+    <span id="mg-score-wrap">📦 RECOGIDOS <span class="val" id="mg-score">0</span> / <span id="mg-total">0</span></span>
+  </div>
+  <div class="mg-timer-wrap"><div class="mg-timer-bar" id="mg-timer-bar"></div></div>
+  <canvas id="mg-canvas" width="480" height="320"></canvas>
+  <div class="mg-controls" id="mg-controls">
+    TECLADO: ← ↑ → ↓  |  MÓVIL: TOCA DONDE QUIERAS IR
+  </div>
+  <div id="mg-result">
+    <div class="mg-result-icon" id="mg-res-icon">✅</div>
+    <div class="mg-result-title" id="mg-res-title">¡COMPLETADO!</div>
+    <div class="mg-result-msg"  id="mg-res-msg"></div>
+    <div class="mg-btns" id="mg-btns"></div>
+  </div>
+</div>
+
+<!-- ══ GAME OVER ══ -->
+<div id="gameover-screen">
+  <div class="go-icon" id="go-icon">💀</div>
+  <div class="go-title" id="go-title">FIN DEL VIAJE</div>
+  <div class="go-rule"></div>
+  <div class="go-text" id="go-text"></div>
+  <div class="go-btns">
+    <button class="btn-go-retry" id="go-retry-btn" onclick="retryFromGameover()">INTENTAR DE NUEVO</button>
+    <button class="btn-go-start" onclick="restartGame()">VOLVER AL INICIO</button>
+  </div>
+</div>
+
+<!-- ══ CURTAIN ══ -->
+<div id="curtain"></div>
+
+<!-- ══ MODALES ══ -->
+<div class="modal" id="modal-inv">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-inv')">✕</button>
+    <div class="modal-title">📜 OBJETOS ENCONTRADOS</div>
+    <div id="inv-list"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal-doc">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-doc')">✕</button>
+    <div class="doc-seal" id="doc-seal">🔍</div>
+    <div class="doc-paper-title" id="doc-title"></div>
+    <div class="doc-paper-body" id="doc-body"></div>
+  </div>
+</div>
+
+<!-- ══ JUEGO ══ -->
+<div id="game" style="display:none;">
+  <div id="scene-wrap">
+    <canvas id="scene-canvas"></canvas>
+    <div class="scene-vignette"></div>
+    <div id="scene-label">Archivo General de Indias — Sevilla</div>
+    <div id="year-badge">Año 1536</div>
+  </div>
+  <div id="text-panel">
+    <div id="story-box"></div>
+    <div id="opts"></div>
+    <div id="continue-hint">
+    <span class="continue-key">PULSA UNA TECLA O TOCA LA PANTALLA PARA CONTINUAR</span>
+    <span class="continue-icon">▼</span>
+  </div>
+  <div id="statusbar">
+      <span id="loc-txt">📍 Sevilla, España</span>
+      <span id="yr-txt">⏳ 1535 d.C.</span>
+      <button id="inv-btn" onclick="openModal('modal-inv')">📜 INVENTARIO (0)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════════════════════════════
+const G = {
+  node: 'start',
+  inventory: [],
+  flags: {}
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  DOCUMENTOS HISTÓRICOS
+// ═══════════════════════════════════════════════════════════════
+const DOCS = {
+  acreditacion: {
+    seal:'🏛️', title:'Acreditación de Investigador\nArchivo General de Indias · Sevilla',
+    body:`<p>El portador del presente documento queda autorizado para consultar los fondos del <em>Archivo General de Indias</em>, sito en la Casa Lonja de Sevilla, mandada construir por Su Majestad Felipe II en el año 1584, según diseño del arquitecto Juan de Herrera.</p>
+<p>El Archivo custodia más de <em>43.000 legajos</em> y 80 millones de páginas de documentación sobre la administración colonial americana, desde el primer viaje de Colón hasta la independencia de las repúblicas hispanoamericanas.</p>
+<p>Se ruega al investigador tratar los documentos con el mayor cuidado, utilizar guantes blancos de algodón en todo momento y no exponer los legajos a la luz directa.</p>`
+  },
+  indice_plata: {
+    seal:'📋', title:'Índice de la Sección "Río de la Plata"\nAudiencia de Buenos Aires — Patronato Real',
+    body:`<p>La documentación relativa al Río de la Plata se halla distribuida entre las siguientes secciones:</p>
+<p><strong>PATRONATO, 20, N.5, R.1</strong> — Capitulaciones de Pedro de Mendoza con la Corona. Salida de Sanlúcar de Barrameda, 24 de agosto de 1535. Fundación del Puerto de Nuestra Señora del Buen Ayre, 2 de febrero de 1536.</p>
+<p><strong>INDIFERENTE, 422, L.16</strong> — Relaciones de los indios del Río de la Plata. Menciones a los <em>querandíes</em>, sus costumbres y el cese de los suministros de alimentos.</p>
+<p><strong>PATRONATO, 295, R.6</strong> — Relación de Ulrico Schmidl, soldado alemán. Primera crónica escrita de la región (publicada en Francfort, 1567). <em>Nota manuscrita al margen, letra del s. XVI, tinta ferrogálica oxidada: "V. también Legajo sin catalogar, cajón 7, atado con cuerda roja."</em></p>`
+  },
+  legajo_rojo: {
+    seal:'📜', title:'Legajo Sin Catalogar — Cajón 7\n[Sin fecha de registro · Atado con cuerda roja]',
+    body:`<p><em>Nota del archivero mayor, lápiz de grafito, probablemente s. XX:</em> "Hallado entre papeles de la familia Osorio. Parece diario personal de marinero anónimo. Sin catalogar por defecto de autoría. Pendiente de clasificación desde 1948."</p>
+<p>El papel es diferente al habitual. Más áspero. Con manchas marrones que pueden ser agua salada, o sangre seca, o las dos cosas. La letra es irregular, de alguien que sabe escribir pero no lo hace con frecuencia.</p>
+<p>Al tomar el legajo entre las manos, algo ocurre que no tiene nombre en ningún idioma. El papel se calienta. El aire huele a sal y a madera mojada. El silencio del archivo se convierte en el chirrido de una jarcia.</p>
+<p><em>Y dejas de estar en Sevilla.</em></p>`
+  },
+  diario_marinero: {
+    seal:'✍️', title:'Diario de Marinero Anónimo\nNao "San Cristóbal" · Flota de Pedro de Mendoza · 1535-1536',
+    body:`<p><em>24 de agosto de 1535.</em> Partimos de Sanlúcar con viento de poniente. Once navíos. El Adelantado viaja en el camarote de popa. Dicen que tiene el mal francés y que ya no puede andar bien, pero nadie lo dice en voz alta.</p>
+<p><em>Sin fecha — en alta mar.</em> Veintitrés en el rancho. El bizcocho tiene gusanos. El agua sabe a barril viejo. Un soldado de Burgos murió de calenturas y lo echamos al mar con una oración corta porque hacía calor y no podíamos esperar. Nadie lloró. No había tiempo.</p>
+<p><em>Enero de 1536.</em> Avistamos la desembocadura del gran río. El agua es dulce y marrón. En la orilla vimos humo. El Adelantado dijo que aquí había de ser el puerto y así se hizo.</p>
+<p><em>Primeros días, febrero de 1536.</em> Los indios vienen. Son altos, van sin ropa aunque hace frío. Traen venado, pescado, grasa. Son más generosos que muchos cristianos que he conocido. No sé qué esperan a cambio.</p>
+<p><em>Sin fecha.</em> Los indios ya no vienen. Hace catorce días que no vienen. El hambre aprieta. Diego de Mendoza salió con trescientos hombres. No volvió. Esta tierra no es lo que nos contaron.</p>`
+  },
+  cronica_schmidl: {
+    seal:'🪖', title:'Relación de Ulrico Schmidl\n"Relaçion de las poblaciones y conquistas del Río de la Plata"\nAugsburgo, 1567',
+    body:`<p>Ulrico Schmidl, soldado natural de <em>Straubing</em> (Baviera), llegó al Río de la Plata con la expedición de Mendoza y vivió en la región entre 1535 y 1554. Su crónica es la primera historia escrita sobre estas tierras.</p>
+<p><em>Sobre los querandíes:</em> "Estos indios se llaman Querandíes; son gente bien dispuesta, que andan desnudos por su tierra y no siembran nada. Viven de la caza y de la pesca solamente... nos traían todos los días de comer pescado y carne."</p>
+<p><em>Sobre el hambre:</em> "Llegó tal hambre entre nosotros que ratas, ratones, víboras y otras cosas semejantes no dejaban de ser buen manjar; hasta los zapatos y cueros que podían ser comidos, todo se comió."</p>
+<p><em>Sobre la batalla:</em> "Los indios nos pusieron en grande aprieto, porque quemaron cuatro de nuestros navíos con flechas ardientes... murió allí Diego de Mendoza con otros treinta peones."</p>
+<p><em>Sobre los ahorcados:</em> "El Adelantado mandó ahorcar a siete de los indios que habían sido presos, para escarmiento de los demás."</p>`
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  ÁRBOL NARRATIVO COMPLETO
+// ═══════════════════════════════════════════════════════════════
+const TREE = {
+
+// ─── ARCHIVO: VESTÍBULO ───────────────────────────────────────
+start:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `La <em>Casa Lonja de Sevilla</em> guarda un silencio que pesa. No es el silencio de lo vacío, sino el de lo lleno: ochenta millones de páginas escritas a mano apiladas en legajos que nadie ha abierto en siglos.`,
+    `Eres investigador histórico. Llevas meses buscando documentación sobre la primera fundación de Buenos Aires — la que fracasó, la que nadie recuerda — y el archivero mayor te ha citado aquí esta mañana con una nota críptica: <em>"Creo que he encontrado algo que no debería existir."</em>`,
+    `El vestíbulo tiene el suelo de piedra fría, columnas de mármol oscuro y una lámpara que proyecta un rectángulo de luz sobre una mesa donde espera un hombre mayor con guantes blancos.`
+  ],
+  opts:[
+    {txt:'Acercarte al archivero mayor',go:'hablar_archivero'},
+    {txt:'Examinar las vitrinas con documentos expuestos',go:'vitrinas'},
+    {txt:'Pedir acceso a la sala de consulta restringida',go:'pedir_acceso'},
+  ]
+},
+
+hablar_archivero:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:'acreditacion',
+  text:[
+    `El archivero tiene noventa años si tiene uno. Sus manos, enfundadas en guantes blancos, sostienen una tarjeta de cartón amarillento con tu nombre escrito en caligrafía antigua.`,
+    `<strong>"Llevo cuarenta años en este archivo,"</strong> dice sin levantar la vista. <strong>"He catalogado doscientos mil legajos. Y hace tres semanas encontré uno que no existe."</strong>`,
+    `Te tiende tu acreditación. <strong>"Sección Patronato Real. Cajón 7. Atado con cuerda roja. Nadie sabe cuándo llegó. No hay registro de entrada. La letra del diario es del siglo dieciséis, pero el papel... el papel no tiene edad."</strong>`,
+    `Hace una pausa. <strong>"Tenga cuidado. Los documentos a veces te llevan a lugares de los que no se vuelve igual."</strong>`
+  ],
+  opts:[
+    {txt:'Preguntar por los documentos de Pedro de Mendoza',go:'preguntar_mendoza'},
+    {txt:'Ir directamente al cajón 7',go:'ir_cajon7'},
+    {txt:'Consultar el índice de la sección Río de la Plata',go:'consultar_indice'},
+    {txt:'Insistir con brusquedad — exigir acceso inmediato',go:'archivo_molestar'},
+  ]
+},
+
+vitrinas:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `Las vitrinas de cristal exhiben reproducciones de los documentos más importantes del fondo. Hay una carta de Colón a los Reyes Católicos. Hay el mapa de Juan de la Cosa, de 1500, con las costas americanas dibujadas a ojo. Hay un plano de La Habana del siglo XVII.`,
+    `Pero lo que te detiene es un cartel pequeño, escrito a mano con letra moderna: <em>"Legajo sin catalogar hallado en 1948. Sec. Río de la Plata. Diario personal, autor desconocido. Pendiente de clasificación."</em>`,
+    `El cartel está junto a una vitrina vacía. El objeto que debería estar ahí no está. <em>Alguien lo ha sacado esta mañana.</em>`
+  ],
+  opts:[
+    {txt:'Buscar al archivero para preguntarle',go:'hablar_archivero'},
+    {txt:'Ir directamente a la sala de consulta',go:'pedir_acceso'},
+  ]
+},
+
+pedir_acceso:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:'acreditacion',
+  text:[
+    `Una auxiliar joven comprueba tu documentación y te acompaña por una escalera de piedra hasta la planta alta. El ambiente cambia: aquí el silencio es más espeso, huele a papel viejo y a polvo de siglos.`,
+    `<strong>"El archivero mayor le espera en la sala de Patronato Real,"</strong> dice. <strong>"Me ha pedido que le avise de que hay un legajo en el cajón 7 que no debe abrirse sin guantes. Y que no lo abra solo."</strong>`,
+    `Luego añade en voz baja: <strong>"Él mismo lo abrió ayer por la tarde. Esta mañana ha llegado con cara de no haber dormido."</strong>`
+  ],
+  opts:[
+    {txt:'Ir a la sala de Patronato Real',go:'sala_patronato'},
+    {txt:'Preguntar a la auxiliar qué sabe del legajo',go:'preguntar_auxiliar'},
+  ]
+},
+
+preguntar_mendoza:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `<strong>"Don Pedro de Mendoza,"</strong> repite el archivero, como si el nombre tuviera un sabor amargo. <strong>"Primer Adelantado del Río de la Plata. Salió de Sanlúcar el 24 de agosto de 1535 con once navíos. Murió en el Atlántico el 23 de junio de 1537, de regreso a España, sin haber visto prosperar lo que fundó."</strong>`,
+    `<strong>"Fundó Buenos Aires el 2 de febrero de 1536. O intentó fundarla. La ciudad fue abandonada en 1541 y no se refundó hasta 1580, con Juan de Garay. La historia oficial olvida ese primer intento. Prefiere el éxito al fracaso."</strong>`,
+    `Hace una pausa larga. <strong>"El diario del cajón 7 está escrito desde dentro de ese fracaso. Desde un barco. Desde el hambre."</strong>`
+  ],
+  opts:[
+    {txt:'Ir al cajón 7 de la sala de Patronato Real',go:'ir_cajon7'},
+    {txt:'Consultar el índice oficial de la sección',go:'consultar_indice'},
+  ]
+},
+
+consultar_indice:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Planta Alta', year:'1535',
+  loc:'Sevilla — Sala Restringida', addItem:'indice_plata',
+  text:[
+    `La sala de Patronato Real tiene las paredes forradas de estanterías hasta el techo. El índice es un libro encuadernado en piel, con páginas finas como papel de biblia, llenas de entradas en letra mecanografiada de los años cincuenta.`,
+    `Encuentras la sección <em>"Río de la Plata"</em> en la página 847. Hay entradas para Mendoza, para Juan de Ayolas, para Domingo Martínez de Irala. Al final de la página, casi como un apéndice, hay una nota manuscrita a lápiz de grafito:`,
+    `<em>"V. también Legajo sin catalogar, cajón 7, atado con cuerda roja. Hallado 1948 entre papeles familia Osorio. Autor desconocido. Letra s. XVI. PENDIENTE CLASIFICACIÓN."</em>`,
+    `Juan de Osorio fue el lugarteniente de Mendoza, ejecutado antes de llegar al Río de la Plata, acusado de traición. <em>¿Qué hacía este diario entre los papeles de su familia?</em>`
+  ],
+  opts:[
+    {txt:'Buscar el cajón 7',go:'ir_cajon7'},
+    {txt:'Leer la entrada sobre Ulrico Schmidl',go:'schmidl_entrada'},
+  ]
+},
+
+preguntar_auxiliar:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Sevilla', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `La auxiliar mira hacia los lados antes de hablar. <strong>"Solo sé lo que vi. El archivero mayor subió ayer a las cinco de la tarde. A las ocho, cuando cerré, seguía arriba. Esta mañana estaba aquí, sentado en esa silla, con los guantes puestos y los ojos de quien ha visto algo que no puede explicar."</strong>`,
+    `<strong>"Me dijo una cosa rara."</strong> Se detiene. <strong>"Me dijo: 'El papel recuerda todo lo que tocó. Hasta el mar.'"</strong>`
+  ],
+  opts:[
+    {txt:'Subir a la sala de Patronato Real',go:'sala_patronato'},
+  ]
+},
+
+sala_patronato:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Planta Alta', year:'1535',
+  loc:'Sevilla — Sala Restringida', addItem:'indice_plata',
+  text:[
+    `La sala de Patronato Real huele a madera antigua y a tinta ferrogálica oxidada. Las estanterías llegan al techo. Las ventanas son altas y estrechas; la luz entra en barras oblicuas llenas de polvo flotante.`,
+    `Hay una mesa larga en el centro con varios legajos abiertos. El archivero mayor está de pie junto a la estantería del fondo, señalando el cajón 7.`,
+    `<strong>"Está ahí. No lo he vuelto a tocar desde ayer."</strong> Hace una pausa. <strong>"Cuando lo abrí, el papel estaba caliente. No tibio: caliente. Como si alguien lo hubiera tenido en la mano hace cinco minutos."</strong>`
+  ],
+  opts:[
+    {txt:'Abrir el cajón 7 y coger el legajo',go:'ir_cajon7'},
+    {txt:'Preguntar al archivero qué vio cuando lo abrió',go:'archivero_vio'},
+  ]
+},
+
+archivero_vio:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Planta Alta', year:'1535',
+  loc:'Sevilla — Sala Restringida', addItem:null,
+  text:[
+    `El anciano se sienta despacio. <strong>"Vi lo que está escrito. Un marinero que no da su nombre, en un barco que se llama San Cristóbal, cruzando un océano hacia algo que no entiende."</strong>`,
+    `<strong>"Vi el hambre. Vi a los indios llegando con comida y luego no llegando. Vi a un hombre llamado Diego de Mendoza marcharse con trescientos soldados y no volver. Pero sobre todo..."</strong>`,
+    `Se calla un momento. <strong>"Sobre todo vi que el marinero que escribía esto sabía que estaba cometiendo un error. Todos lo sabían. Y lo hicieron igual."</strong>`,
+    `<strong>"Eso es lo que no me deja dormir. No el pasado. La repetición."</strong>`
+  ],
+  opts:[
+    {txt:'Abrir el cajón 7',go:'ir_cajon7'},
+  ]
+},
+
+schmidl_entrada:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Planta Alta', year:'1535',
+  loc:'Sevilla — Sala Restringida', addItem:'cronica_schmidl',
+  text:[
+    `La entrada sobre Ulrico Schmidl ocupa media página. Schmidl era un soldado bávaro que llegó con la flota de Mendoza y se quedó en la región veinte años. En 1567 publicó en Francfort la primera descripción escrita del Río de la Plata.`,
+    `Escribió sobre los querandíes: <em>"son gente bien dispuesta... nos traían todos los días de comer pescado y carne."</em>`,
+    `Y también escribió: <em>"Llegó tal hambre entre nosotros que ratas, ratones, víboras y otras cosas semejantes no dejaban de ser buen manjar; hasta los zapatos y cueros que podían ser comidos, todo se comió."</em>`,
+    `Una historia de generosidad convertida en hambre, en diez páginas. <em>¿Cómo se llega de un punto al otro?</em> Esa es la pregunta que el legajo del cajón 7 parece querer responder.`
+  ],
+  opts:[
+    {txt:'Ir al cajón 7',go:'ir_cajon7'},
+  ]
+},
+
+ir_cajon7:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Cajón 7', year:'1535',
+  loc:'Sevilla — Sala Restringida', addItem:'legajo_rojo',
+  text:[
+    `El cajón 7 está en el tercer estante desde el suelo, al fondo de la sala. La cuerda roja que lo ata es más brillante que las otras, como si no hubiera envejecido.`,
+    `Te pones los guantes blancos. El papel, al primer contacto, está <em>caliente</em>.`,
+    `El legajo contiene treinta y dos páginas escritas a ambas caras, con letra irregular pero legible. La tinta está oxidada a color sepia. No hay nombre de autor, no hay destinatario, no hay fecha de inicio — solo una frase en la primera página:`,
+    `<em>"Escribo esto para que alguien sepa lo que vimos. No para que lo justifiquen. Para que lo sepan."</em>`,
+    `Y entonces el archivo de Sevilla desaparece.`
+  ],
+  opts:[
+    {txt:'[El tiempo se pliega — Continuar]',go:'transicion_barco'},
+    {txt:'Intentar sacar el legajo del archivo sin permiso',go:'archivo_robar_legajo'},
+  ]
+},
+
+// ─── GAME OVER NODES ─────────────────────────────────────────────
+// ARCHIVO: Expulsión del archivero
+archivo_molestar:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — Expulsión', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `El archivero mayor se levanta despacio de su silla. Sus ojos, que hasta ahora habían sido amables, se han convertido en dos rendijas frías.`,
+    `<strong>"Esto es el Archivo General de Indias. No una sala de juegos."</strong>`,
+    `Llama a dos bedeles con un gesto. Antes de que puedas reaccionar, te tienen sujeto por los brazos y te conducen hacia la salida. Los legajos siguen en sus estantes, indiferentes.`,
+    `<strong>"Y no vuelva usted,"</strong> dice el archivero desde la puerta. <strong>"Hay documentos que no están listos para ciertos ojos. Y ciertos ojos que no están listos para estos documentos."</strong>`,
+    `La puerta de la Casa Lonja se cierra a tu espalda con un golpe seco. El sol de Sevilla te da de lleno en la cara. En algún cajón sin catalogar, atado con cuerda roja, el legajo espera a otro investigador con más paciencia.`
+  ],
+  gameover: true,
+  gameoverIcon: '🚪',
+  gameoverTitle: 'EXPULSADO DEL ARCHIVO',
+  gameoverText: 'El archivero mayor te ha expulsado del Archivo General de Indias. Hay documentos que solo se revelan a quienes saben esperar. Vuelve con más calma.',
+  gameoverRetry: 'start',
+  opts:[]
+},
+
+archivo_robar_legajo:{
+  scene:'sala_legajos', label:'Sala de Patronato Real — Incidente', year:'1535',
+  loc:'Sevilla, España', addItem:null,
+  text:[
+    `Metes el legajo bajo el brazo y caminas hacia la salida intentando parecer normal. No lo consigues.`,
+    `El archivero mayor aparece en el pasillo con una expresión que mezcla la decepción y la furia en proporciones iguales.`,
+    `<strong>"Deme eso."</strong>`,
+    `No es una pregunta. Es el tono de quien lleva cuarenta años cuidando estos papeles y ha visto intentos peores que el tuyo.`,
+    `Te quita el legajo de las manos, llama a seguridad, y en veinte minutos estás en la calle con una prohibición de acceso firmada y sellada. El documento vuelve al cajón 7. La cuerda roja queda bien atada.`,
+    `<em>Algunos secretos no se roban. Se ganan.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '📜',
+  gameoverTitle: 'EXPULSADO POR ROBO',
+  gameoverText: 'Intentaste llevarte el legajo sin permiso. El archivero mayor no tolera que nadie se lleve lo que lleva siglos en su custodia. La historia seguirá esperando.',
+  gameoverRetry: 'sala_patronato',
+  opts:[]
+},
+
+// BARCO: Muerte en el mar
+barco_caer_mar:{
+  scene:'barco_cubierta', label:'Atlántico — Hombre al Agua', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El barco da un bandazo brutal. Una ola más grande que las demás golpea la borda de babor y el suelo desaparece bajo tus pies.`,
+    `Caes.`,
+    `El agua del Atlántico en agosto es fría como el hierro. El impacto te deja sin aire. Cuando consigues sacar la cabeza, el barco ya está a veinte metros y alejándose.`,
+    `Ves caras en la borda. Alguien grita. Alguien lanza una cuerda que no llega. El marinero del diario te mira fijamente, con su cuaderno en la mano, sin poder hacer nada.`,
+    `La corriente te arrastra. El casco del San Cristóbal se hace cada vez más pequeño. Las velas con la cruz roja se pierden en la bruma.`,
+    `<em>El Atlántico en 1535 no devuelve lo que se lleva. En algún lugar del fondo, entre el limo y la oscuridad, estás tú y están todos los que cayeron antes que tú y no tuvieron nombre en ningún mapa.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '🌊',
+  gameoverTitle: 'TRAGADO POR EL ATLÁNTICO',
+  gameoverText: 'Una ola te arrastró por la borda. El San Cristóbal siguió su rumbo hacia el Río de la Plata. El océano no distingue entre marineros e investigadores del siglo XXI.',
+  gameoverRetry: 'transicion_barco',
+  opts:[]
+},
+
+barco_tirar_mar:{
+  scene:'barco_cubierta', label:'Atlántico — Consejo de Guerra', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El contramaestre te agarra por el cuello de la camisa con una mano que parece una tenaza.`,
+    `<strong>"Este hombre no tiene nombre en el registro de la flota."</strong> Su voz llena la cubierta. <strong>"No tiene nombre, no tiene rancho asignado, no tiene papeles. ¿Quién es?"</strong>`,
+    `Nadie responde. El marinero del diario mira hacia otro lado. Schmidl frunce el ceño pero no habla.`,
+    `Un mensajero sube del camarote de Mendoza con una nota doblada. El contramaestre la lee, asiente una vez.`,
+    `<strong>"El Adelantado dice que en este barco no hay polizones. Que el mar se lleve lo que no tiene dueño."</strong>`,
+    `Dos marineros te cogen por los brazos. La borda está a tres pasos. El agua, cuarenta metros abajo, brilla con destellos negros.`,
+    `<em>Nadie escribe tu nombre en ningún diario. Eso también es historia.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '⚓',
+  gameoverTitle: 'ARROJADO AL MAR POR MENDOZA',
+  gameoverText: 'Fuiste descubierto como polizón a bordo del San Cristóbal. Pedro de Mendoza no toleraba intrusos en su flota. Las reglas del siglo XVI no tienen excepciones.',
+  gameoverRetry: 'transicion_barco',
+  opts:[]
+},
+
+barco_motín:{
+  scene:'barco_cubierta', label:'Atlántico — Acusado de Mutinería', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `Las palabras salen antes de que puedas pensarlas: criticas la ejecución de Osorio en voz demasiado alta, delante de demasiada gente.`,
+    `El silencio que sigue tiene el peso del acero.`,
+    `<strong>"¿Quién ha dicho eso?"</strong> La voz del contramaestre corta el aire como una hoja.`,
+    `Alguien te señala. Siempre hay alguien que señala.`,
+    `El proceso es rápido: Mendoza, desde su catre, dicta la sentencia en dos minutos. No hay defensa posible. En este barco, en este océano, la palabra del Adelantado es la única ley que existe.`,
+    `<strong>"Al agua."</strong>`,
+    `El marinero del diario escribe algo en su cuaderno. No levanta la vista. Solo escribe.`
+  ],
+  gameover: true,
+  gameoverIcon: '⚖️',
+  gameoverTitle: 'EJECUTADO POR ORDEN DE MENDOZA',
+  gameoverText: 'Criticar públicamente al Adelantado en su propia flota equivalía a una sentencia de muerte. En el siglo XVI, la lealtad no era opcional.',
+  gameoverRetry: 'transicion_barco',
+  opts:[]
+},
+
+// QUERANDÍES: Matanza por los españoles
+querandies_delatado:{
+  scene:'querandies_campamento', label:'Campamento Querandí — Traición', year:'1536',
+  loc:'Pampa Bonaerense — Junio 1536', addItem:null,
+  text:[
+    `Uno de los soldados españoles que merodeaba cerca del campamento querandí te ha visto. Y ha visto con quién estás.`,
+    `Llega con cuatro hombres más antes de que puedas moverte. El cabo al mando tiene los ojos de quien ha decidido algo antes de pensar.`,
+    `<strong>"Confraternizar con el enemigo."</strong> Escupe la frase como si tuviera mal sabor. <strong>"El Adelantado tiene órdenes claras. Quien ayude a los indios es tan enemigo como ellos."</strong>`,
+    `El cacique observa desde la entrada de su toldo. Entiende lo que va a pasar aunque no entienda las palabras. Hace un gesto a los suyos: quietos.`,
+    `No quiere más muertos por su causa.`,
+    `Tú tampoco puedes evitar lo que viene. Los soldados son cinco y están armados. La pampa es ancha pero no lo suficiente.`,
+    `<em>Moriste entre dos mundos, sin pertenecer del todo a ninguno. El cacique lo recordará. Los españoles, no.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '⚔️',
+  gameoverTitle: 'EJECUTADO POR LOS ESPAÑOLES',
+  gameoverText: 'Los soldados de Mendoza te encontraron en el campamento querandí. En 1536, estar del lado equivocado tenía un precio muy concreto.',
+  gameoverRetry: 'primer_contacto',
+  opts:[]
+},
+
+querandies_no_colaborar:{
+  scene:'querandies_campamento', label:'Campamento Querandí — Sin Salida', year:'1536',
+  loc:'Pampa Bonaerense — Junio 1536', addItem:null,
+  text:[
+    `Mendoza te llama al campamento español. Quiere que hagas de intermediario, que convenzas a los querandíes de que sigan trayendo comida.`,
+    `Te niegas. Explicas que la demanda española es imposible, que los querandíes no tienen más para dar, que esto no es hostilidad sino aritmética.`,
+    `Mendoza te escucha con los ojos cerrados. Cuando los abre, hay en ellos algo que ya no es razón.`,
+    `<strong>"Tengo mil quinientos hombres con hambre."</strong> Su voz es muy tranquila. Eso es lo peor. <strong>"Y usted me dice que no hay comida. Y usted conoce el campamento de los indios. Y usted no quiere ayudarme."</strong>`,
+    `Una pausa larga.`,
+    `<strong>"Eso me dice exactamente quién es usted."</strong>`,
+    `La orden que dicta a continuación es breve. Sus hombres son eficientes. La pampa es grande y el río se lleva todo.`,
+    `<em>Tuviste razón en todo. Y no sirvió de nada.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '🗡️',
+  gameoverTitle: 'EJECUTADO POR ORDEN DE MENDOZA',
+  gameoverText: 'Negarse a colaborar con el Adelantado en medio de una crisis de hambre te convirtió en un obstáculo. Mendoza eliminaba los obstáculos.',
+  gameoverRetry: 'dias_convivencia',
+  opts:[]
+},
+
+querandies_atacado:{
+  scene:'batalla', label:'La Batalla — Víctima del Caos', year:'1536',
+  loc:'Pampa Bonaerense — Junto al Riachuelo', addItem:null,
+  text:[
+    `La batalla estalla sin aviso previo. En el caos, nadie distingue bien quién es quién.`,
+    `Estás en tierra de nadie, literalmente: demasiado lejos del campamento español para que te protejan, demasiado cerca de la línea de combate para estar a salvo.`,
+    `Una flecha llega de ningún sitio en particular. En la batalla, las flechas no tienen apellido ni intención clara: solo trayectoria.`,
+    `Cae sobre el pasto amarillo de la pampa.`,
+    `A pocos metros, Ulrico Schmidl anota algo en su cuaderno. Escribe los nombres de los muertos españoles. Los nombres de los muertos querandíes no los sabe. Los tuyos tampoco.`,
+    `<em>La batalla del Riachuelo de junio de 1536 mató a Diego de Mendoza y a treinta soldados españoles. Los muertos querandíes no quedaron en ningún registro. Tú tampoco.</em>`
+  ],
+  gameover: true,
+  gameoverIcon: '🏹',
+  gameoverTitle: 'CAÍDO EN LA BATALLA DEL RIACHUELO',
+  gameoverText: 'La batalla de junio de 1536 no distinguió entre combatientes y testigos. La pampa se quedó con los muertos de ambos lados sin pedir nombres.',
+  gameoverRetry: 'dias_convivencia',
+  opts:[]
+},
+
+// ─── TRANSICIÓN ───────────────────────────────────────────────
+transicion_barco:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:'diario_marinero',
+  text:[
+    `El olor llega primero: sal, madera mojada, brea caliente, excrementos humanos y animales en espacios demasiado pequeños. Luego el sonido: el crujido constante del casco, el viento en la jarcia, el mar golpeando contra la proa.`,
+    `Estás en cubierta. El sol es brutal. El horizonte, en todas direcciones, es solo agua.`,
+    `Hay ciento cuarenta hombres en este barco diseñado para ochenta. Soldados de Castilla, de Extremadura, de Alemania. Frailes franciscanos. Algunos esclavos africanos. Todos sudando bajo la misma luz implacable.`,
+    `A tu lado, un hombre con la piel quemada por el sol escribe en un cuaderno pequeño con una pluma que se rompe cada pocas líneas. Es el autor del diario. No levanta la vista.`
+  ],
+  opts:[
+    {txt:'Observar el barco y las condiciones a bordo',go:'barco_condiciones'},
+    {txt:'Hablar con el marinero que escribe el diario',go:'marinero_diario'},
+    {txt:'Buscar al Adelantado Pedro de Mendoza',go:'mendoza_camara'},
+    {txt:'Hablar con el soldado bávaro Ulrico Schmidl',go:'schmidl_barco'},
+    {txt:'⚠️ El contramaestre ordena limpiar la bodega — ¡rápido!',go:'_minigame_barco_'},
+    {txt:'Asomarte demasiado por la borda en plena tormenta',go:'barco_caer_mar'},
+    {txt:'Criticar en voz alta la ejecución de Osorio',go:'barco_motín'},
+  ]
+},
+
+barco_condiciones:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El barco mide unos veintiocho metros de eslora y nueve de manga. En la bodega viajan caballos — cuatro por barco, los que sobrevivan el cruce — y provisiones: bizcocho duro, bacalao salado, cecina, aceite, vinagre, legumbres. Para meses de navegación y meses de colonia.`,
+    `En el rancho de proa, donde duermen los soldados de a pie, el hedor es insoportable. No hay ventilación, no hay privacidad, no hay espacio para tumbarse sin tocar al vecino. Los primeros días de mar han dejado a la mitad con vómitos.`,
+    `Uno de los frailes franciscanos reza en voz alta junto al mástil. Nadie le hace caso, pero nadie le interrumpe tampoco. La fe, a esta distancia del continente, se vuelve una costumbre física, como respirar.`,
+    `<em>Hay algo sagrado y algo brutal en este barco. Las dos cosas al mismo tiempo, sin contradicción.</em>`
+  ],
+  opts:[
+    {txt:'Bajar a la bodega',go:'bodega'},
+    {txt:'Hablar con el marinero del diario',go:'marinero_diario'},
+    {txt:'Ir al camarote del capitán',go:'mendoza_camara'},
+    {txt:'⚠️ El contramaestre ordena limpiar la bodega — ¡rápido!',go:'_minigame_barco_'},
+  ]
+},
+
+marinero_diario:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El hombre escribe sin mirar. Tiene unos treinta y cinco años, manos callosas, una cicatriz en el mentón. No parece un soldado; parece alguien que pasó su vida cargando cosas.`,
+    `<strong>"¿Escribe usted para alguien?"</strong> le preguntas.`,
+    `Levanta la vista. Sus ojos son grises, tranquilos de una manera que no encaja con el caos del barco. <strong>"Para nadie. Para los que vengan después, si es que alguien viene."</strong>`,
+    `<strong>"¿Y qué escribe?"</strong>`,
+    `<strong>"Lo que veo. El bizcocho con gusanos. Los muertos que echamos al mar. Los nombres de los que aún están vivos."</strong> Cierra el cuaderno. <strong>"Si esto sale mal, alguien tiene que saber cómo fue. No la versión de los que mandan. La otra."</strong>`
+  ],
+  opts:[
+    {txt:'Preguntarle adónde van exactamente',go:'marinero_destino'},
+    {txt:'Preguntarle sobre los indios que encontrarán',go:'marinero_indios'},
+    {txt:'Ir al camarote de Mendoza',go:'mendoza_camara'},
+    {txt:'Adentrarte en la bodega sin que nadie te vea',go:'barco_tirar_mar'},
+  ]
+},
+
+marinero_destino:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `<strong>"Al Río de la Plata,"</strong> dice. <strong>"Un río tan ancho que desde el medio no ves las orillas. El piloto Juan de Ayolas dice que parece un mar interior. Dicen que más arriba hay plata, que por eso se llama así, aunque Solís no encontró nada cuando llegó en 1516 y los indios lo mataron y se lo comieron."</strong>`,
+    `Una pausa. <strong>"No sé si eso debería darnos miedo o no. Creo que debería. Pero aquí todo el mundo habla de riqueza y de gloria y nadie habla de Solís."</strong>`,
+    `<strong>"Somos mil quinientos hombres. Quizás dos mil contando los esclavos. En once barcos."</strong> Mira el horizonte. <strong>"Ninguno de nosotros ha estado allí antes. Y los que estuvieron no volvieron a contarlo."</strong>`
+  ],
+  opts:[
+    {txt:'Preguntar sobre Pedro de Mendoza',go:'marinero_mendoza'},
+    {txt:'Hablar con Schmidl',go:'schmidl_barco'},
+    {txt:'Ir al camarote del capitán',go:'mendoza_camara'},
+  ]
+},
+
+marinero_indios:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `<strong>"Los indios del Río de la Plata no son como los del Perú,"</strong> dice el marinero. <strong>"No tienen oro ni ciudades ni templos. Viven de lo que cazan. No siembran. Van y vienen siguiendo a los animales."</strong>`,
+    `<strong>"El fraile Gonzalo dice que eso los hace salvajes. Yo creo que eso los hace libres."</strong> Mira sus manos. <strong>"Nosotros llevamos años trabajando para pagar deudas que no hicimos. Ellos no le deben nada a nadie."</strong>`,
+    `<strong>"Pero eso también es el problema. Un hombre libre no trabaja para ti a no ser que quiera. Y si el Adelantado espera que le construyan una ciudad..."</strong> Niega con la cabeza. <strong>"Va a necesitar más que buenas palabras."</strong>`
+  ],
+  opts:[
+    {txt:'Ir a ver a Mendoza',go:'mendoza_camara'},
+    {txt:'Ir a la bodega del barco',go:'bodega'},
+    {txt:'Continuar hacia el Río de la Plata',go:'llegada_rio'},
+  ]
+},
+
+marinero_mendoza:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El marinero baja la voz. <strong>"El Adelantado está enfermo. Mal francés. Todo el mundo lo sabe y nadie lo dice. Tiene los huesos podridos y le duele todo, pero sigue dando órdenes desde el camarote."</strong>`,
+    `<strong>"Antes de salir de Sanlúcar mandó ejecutar a Osorio. Juan de Osorio, su lugarteniente de más confianza. Lo acusó de traición. Puede que fuera verdad. Puede que no."</strong>`,
+    `<strong>"Lo que sé es que después de eso nadie dice lo que piensa en este barco. Ni siquiera yo, y eso que escribo todo."</strong> Señala el cuaderno. <strong>"Escribo con cuidado. Hay cosas que no escribo hasta que estemos en tierra firme."</strong>`
+  ],
+  opts:[
+    {txt:'Ir al camarote de Mendoza',go:'mendoza_camara'},
+    {txt:'Hablar con Schmidl',go:'schmidl_barco'},
+  ]
+},
+
+bodega:{
+  scene:'barco_bodega', label:'Bodega del "San Cristóbal"', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `La bodega huele a caballo, a heno mojado, a miedo animal. Hay cuatro caballos en compartimentos separados, los ojos blancos de pánico permanente por el movimiento constante del barco.`,
+    `Hay también barriles de agua, sacos de harina, cajas de herramientas, cadenas, balas de cañón, pólvora envuelta en cuero engrasado. Los pertrechos de una conquista.`,
+    `En un rincón, tres soldados juegan a los naipes bajo una lámpara de aceite que se balancea. Uno de ellos tiene cara de adolescente y los ojos de alguien que ya se arrepiente.`,
+    `<strong>"Primera vez que cruzo,"</strong> le dices. <strong>"¿Y usted?"</strong>`,
+    `<strong>"La última,"</strong> contesta. No está haciendo un chiste.`
+  ],
+  opts:[
+    {txt:'Subir a cubierta',go:'transicion_barco'},
+    {txt:'Hablar con los soldados',go:'soldados_bodega'},
+  ]
+},
+
+soldados_bodega:{
+  scene:'barco_bodega', label:'Bodega del "San Cristóbal"', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El soldado joven se llama Alonso, es de Salamanca y tiene diecinueve años. Vino porque el rey pagaba la travesía y prometía tierras. <strong>"Tierras propias,"</strong> dice. <strong>"En España no hay para todos. Aquí dicen que hay para mil generaciones."</strong>`,
+    `Otro soldado, mayor, con cicatrices de campaña italiana: <strong>"Las tierras hay que quitárselas a alguien. Siempre. Aquí no va a ser diferente."</strong>`,
+    `El tercero no habla. Lleva un rosario en la mano y los labios moviéndose en silencio. No lleva escudo ni espada sino un mazo de carpintero. Es artesano, no soldado. Alguien lo convenció de que también él cabía en la expedición.`,
+    `<em>Tres historias distintas. Los tres van al mismo lugar sin saber lo que les espera.</em>`
+  ],
+  opts:[
+    {txt:'Subir a cubierta y continuar hacia América',go:'llegada_rio'},
+    {txt:'Ver al Adelantado Mendoza',go:'mendoza_camara'},
+  ]
+},
+
+schmidl_barco:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `Ulrico Schmidl es un hombre robusto de unos veinticinco años, con acento alemán marcado y una manera directa de mirar que resulta refrescante en este barco lleno de evasivas.`,
+    `<strong>"Soy de Straubing, en Baviera,"</strong> dice. <strong>"Vine porque quería ver el mundo. El mundo que está fuera de los mapas."</strong>`,
+    `<strong>"¿Y cómo es?"</strong>`,
+    `<strong>"Más grande de lo que pensaba. Y más difícil."</strong> Se encoge de hombros. <strong>"Pero voy a escribirlo todo. Lo bueno y lo malo. Los alemanes somos así: escribimos todo."</strong>`,
+    `<em>Treinta años después, en Augsburgo, publicará la primera historia del Río de la Plata. Será el único testigo que lo deje todo escrito, con sus propias manos.</em>`
+  ],
+  opts:[
+    {txt:'Preguntarle qué sabe de los indios del Plata',go:'schmidl_indios'},
+    {txt:'Continuar hacia América',go:'llegada_rio'},
+  ]
+},
+
+schmidl_indios:{
+  scene:'barco_cubierta', label:'Nao "San Cristóbal" — Atlántico', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `<strong>"Los querandíes,"</strong> dice Schmidl. <strong>"Así los llaman los guaraníes que viven río arriba. Significa algo como 'gente de la grasa', porque comen mucha grasa animal."</strong>`,
+    `<strong>"Son cazadores. Conocen la pampa mejor que nadie. Usan unas armas que llaman boleadoras: tres piedras atadas con cuero que lanzas y se enrollan en las patas del venado. Es una maravilla verlo."</strong>`,
+    `<strong>"¿Son peligrosos?"</strong>`,
+    `<strong>"Son libres,"</strong> dice, y suena casi como una advertencia. <strong>"Un hombre libre que está en su tierra y ve llegar a mil quinientos extranjeros... depende de cómo lleguen esos extranjeros."</strong>`
+  ],
+  opts:[
+    {txt:'Ir a ver a Mendoza antes de llegar',go:'mendoza_camara'},
+    {txt:'Llegar al Río de la Plata',go:'llegada_rio'},
+  ]
+},
+
+mendoza_camara:{
+  scene:'barco_camara', label:'Cámara del Adelantado — "San Cristóbal"', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `El camarote de popa es el único espacio privado del barco. Mide quizás cuatro metros por tres. Hay una cama con colchón de paja, una mesa con mapas y documentos, una silla.`,
+    `Pedro de Mendoza tiene cuarenta y un años pero parece más viejo. La sífilis le ha comido la cara: tiene llagas en los labios, los ojos hundidos, los huesos de las manos visibles bajo la piel. Está sentado, con una pluma en la mano, firmando órdenes.`,
+    `<strong>"¿Qué quieres?"</strong> dice sin levantar la vista.`,
+    `Hay en su voz el cansancio de un hombre que sabe que no va a ver el final de lo que empezó. Pero también algo más: una terquedad, una voluntad que no cede aunque el cuerpo ya haya cedido.`
+  ],
+  opts:[
+    {txt:'Preguntarle por la ejecución de Osorio',go:'mendoza_osorio'},
+    {txt:'Preguntarle qué espera encontrar',go:'mendoza_esperanza'},
+    {txt:'Retirarte sin decir nada',go:'llegada_rio'},
+  ]
+},
+
+mendoza_osorio:{
+  scene:'barco_camara', label:'Cámara del Adelantado — "San Cristóbal"', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `Los ojos de Mendoza se levantan. Son ojos sin piedad, pero tampoco sin inteligencia.`,
+    `<strong>"Osorio conspiraba contra mí. Tengo testigos. Tengo cartas. El rey me dio plenos poderes sobre esta expedición. Plenos poderes significan lo que significan."</strong>`,
+    `<strong>"¿Y si estaba equivocado?"</strong>`,
+    `Una larga pausa. Fuera, el barco cruje. <strong>"Si el Adelantado duda en tierra de nadie, todos mueren. La duda es un lujo que no me puedo permitir."</strong>`,
+    `<strong>"¿Y los hombres? ¿Qué piensan de lo que hizo?"</strong>`,
+    `<strong>"Tienen miedo."</strong> Vuelve a mirar los mapas. <strong>"El miedo, bien distribuido, es la mejor disciplina que existe."</strong>`,
+    `<em>Mirarle es mirar el siglo XVI entero: su grandeza y su horror en la misma persona, en la misma silla.</em>`
+  ],
+  opts:[
+    {txt:'Ir a cubierta. El barco se acerca a América.',go:'llegada_rio'},
+  ]
+},
+
+mendoza_esperanza:{
+  scene:'barco_camara', label:'Cámara del Adelantado — "San Cristóbal"', year:'1535',
+  loc:'Océano Atlántico — Agosto 1535', addItem:null,
+  text:[
+    `Mendoza suelta la pluma. Por primera vez parece un ser humano y no un cargo.`,
+    `<strong>"Encuentro un río. Una ciudad. Un nombre en los mapas que diga que estuve aquí."</strong> Mira por la ventana redonda hacia el océano. <strong>"El rey me dio este título porque soy gastador y buen organizador. No porque sea un Cortés."</strong>`,
+    `<strong>"Cortés tuvo suerte. Encontró un imperio que ya estaba construido y solo había que derribarlo. Yo voy a fundar algo desde cero en tierra que nadie conoce, con un cuerpo que ya no me obedece del todo."</strong>`,
+    `Una sonrisa pequeña, casi amarga. <strong>"Pero si lo consigo, si la ciudad persiste, si dentro de cien años hay una ciudad en el Río de la Plata... valdrá la pena todo."</strong>`,
+    `<em>Tiene razón y está equivocado al mismo tiempo. La ciudad persiste. Pero el precio que pagarán otros por ello no figura en ningún mapa.</em>`
+  ],
+  opts:[
+    {txt:'Ir a cubierta. Ya se ve la costa.',go:'llegada_rio'},
+  ]
+},
+
+// ─── LLEGADA AL RÍO DE LA PLATA ───────────────────────────────
+llegada_rio:{
+  scene:'rio_plata', label:'Río de la Plata — Febrero 1536', year:'1536',
+  loc:'Río de la Plata — Tierras del Nuevo Mundo', addItem:null,
+  text:[
+    `El Río de la Plata no es un río: es un estuario de 290 kilómetros de ancho. El agua es marrón y dulce, mezclada con el barro de la Patagonia que arrastra el Paraná. En el horizonte no hay dos orillas: solo agua, como un mar interior color chocolate.`,
+    `Es el 2 de febrero de 1536. Los once barcos fondean frente a una costa baja, cubierta de hierbas altas. Hay humo en la distancia: alguien vive aquí.`,
+    `Pedro de Mendoza, apoyado en dos hombres porque ya no puede andar solo, desembarca primero. Clava una cruz en la tierra y dice, con voz ronca: <strong>"Puerto de Nuestra Señora del Buen Ayre."</strong>`,
+    `El nombre viene de la Virgen del Buen Aire, patrona de los navegantes genoveses, venerada en Cagliari, Cerdeña. Un nombre traído de otro mar para bautizar este.`,
+    `Al cabo de dos horas, en la hierba alta, aparecen figuras.`
+  ],
+  opts:[
+    {txt:'Acercarte a los querandíes que se aproximan',go:'primer_contacto'},
+    {txt:'Observar el desembarco de las tropas españolas',go:'desembarco'},
+    {txt:'Explorar el terreno donde se instalará el campamento',go:'terreno'},
+  ]
+},
+
+desembarco:{
+  scene:'rio_plata', label:'Puerto de Buenos Aires — 2 febrero 1536', year:'1536',
+  loc:'Río de la Plata — Fundación', addItem:null,
+  text:[
+    `El desembarco dura dos días. Hay que bajar caballos con poleas, porque los animales llevan meses sin poner pata en tierra firme y están flacos y asustados. Varios caen al agua y hay que rescatarlos.`,
+    `Se descargan también: cuatro cañones, treinta barriles de pólvora, herramientas de carpintería, semillas que nadie sabe si germinarán aquí, imágenes religiosas, cadenas.`,
+    `Los soldados montan un campamento provisional con tiendas de lona. No hay piedra ni madera buena cerca: la pampa es plana, sin árboles en kilómetros. Habrá que traer madera del norte, por el río.`,
+    `<em>Es un campamento, no una ciudad. Para ser una ciudad faltarán años que muchos de estos hombres no vivirán para ver.</em>`
+  ],
+  opts:[
+    {txt:'Ver el primer encuentro con los querandíes',go:'primer_contacto'},
+  ]
+},
+
+terreno:{
+  scene:'rio_plata', label:'Pampa Bonaerense — Orillas del Plata', year:'1536',
+  loc:'Río de la Plata — Tierras del Nuevo Mundo', addItem:null,
+  text:[
+    `La pampa es infinita y horizontal. La hierba llega a la cintura. El suelo es negro y húmedo, el mejor suelo agrícola que has visto en tu vida — aunque en este momento nadie lo sabe.`,
+    `Hay ciervos a lo lejos, ñandúes, algún guanaco. El río está lleno de peces. La tierra tiene todo lo que hace falta para vivir.`,
+    `<em>Lo que piensas: con tiempo y buena voluntad, esto podría funcionar.</em>`,
+    `<em>Lo que ocurrirá: el tiempo faltará y la buena voluntad también.</em>`,
+    `A tu espalda, en el campamento, escuchas voces distintas. Los querandíes han llegado.`
+  ],
+  opts:[
+    {txt:'Ver el primer encuentro',go:'primer_contacto'},
+  ]
+},
+
+// ─── QUERANDÍES: PRIMER CONTACTO ──────────────────────────────
+primer_contacto:{
+  scene:'querandies_contacto', label:'Primer Contacto — Orillas del Plata', year:'1536',
+  loc:'Pampa Bonaerense — Territorio Querandí', addItem:null,
+  text:[
+    `Son cuarenta, quizás cincuenta. Hombres y mujeres, algunos niños mayores. Van descalzos sobre la hierba, como si la tierra les perteneciera, que les pertenece.`,
+    `Traen carne de venado en cueros, pescado seco, grasa en recipientes de cerámica. Lo depositan ante los españoles sin gesticulaciones dramáticas, con la naturalidad de quien trae algo que tiene de sobra.`,
+    `Ulrico Schmidl, a tu lado, susurra: <strong>"Son altos. Bien formados. Llevan mantos de piel en los hombros."</strong> Escribe en su cuaderno.`,
+    `No hay lengua común. Los gestos son el único idioma. Un hombre mayor, con el pelo largo y atado, señala el río, luego a los barcos, luego al campamento español, con una expresión que podría ser curiosidad o podría ser evaluación.`,
+    `<em>Lo que sabemos ahora y ellos no podían saber entonces: esto durará catorce días.</em>`
+  ],
+  opts:[
+    {txt:'Observar la vida en el campamento querandí',go:'vida_querandies'},
+    {txt:'Ver los días siguientes de convivencia',go:'dias_convivencia'},
+    {txt:'Intentar comunicarte con el hombre mayor',go:'comunicacion_cacique'},
+    {txt:'Alejarte con los querandíes lejos del campamento español',go:'querandies_delatado'},
+    {txt:'⚠️ Ayudar a los querandíes a recoger comida para los españoles',go:'_minigame_querandies_'},
+  ]
+},
+
+vida_querandies:{
+  scene:'querandies_campamento', label:'Toldería Querandí — Pampa Bonaerense', year:'1536',
+  loc:'Pampa Bonaerense — Territorio Querandí', addItem:null,
+  text:[
+    `Los querandíes viven en <em>toldos</em>: estructuras ligeras hechas con palos y cubiertos de cuero de venado, fáciles de montar y desmontar. Son nómadas: siguen a los animales, y su casa viaja con ellos.`,
+    `Las mujeres preparan la carne sobre el fuego y trabajan los cueros con rasquetas de hueso. Los hombres afilan puntas de flecha con paciencia de orfebre. Los niños corren entre los toldos.`,
+    `Hay boleadoras colgadas en los postes de las entradas: tres bolas de piedra envueltas en cuero, unidas por tiras. Con ellas cazan venados, ñandúes, guanacos. Con ellas, más tarde, también lucharán.`,
+    `No tienen oro. No tienen templos. Tienen la pampa entera, el río lleno de peces, el venado y el guanaco y el ñandú. <em>Tienen exactamente lo que necesitan para vivir, y lo saben.</em>`
+  ],
+  opts:[
+    {txt:'Ver los días de convivencia con los españoles',go:'dias_convivencia'},
+    {txt:'Hablar con el cacique',go:'comunicacion_cacique'},
+  ]
+},
+
+comunicacion_cacique:{
+  scene:'querandies_campamento', label:'Toldería Querandí — Orillas del Plata', year:'1536',
+  loc:'Pampa Bonaerense — Territorio Querandí', addItem:null,
+  text:[
+    `El hombre mayor acepta que te sientes frente a él. El fuego está entre los dos. No hay intérprete.`,
+    `Señala el río: <em>el río pertenece a todos</em>. Señala la hierba: <em>la tierra da para todos</em>. Señala los barcos: <em>¿cuánto tiempo van a quedarse?</em>`,
+    `Señalas el sol, luego una mano levantada con los dedos abiertos varias veces: mucho tiempo. Para siempre.`,
+    `El cacique no reacciona con hostilidad. Reacciona con algo más complejo: la expresión de quien acaba de entender algo que no le gusta pero que ya no puede cambiar. La expresión de quien ve venir un temporal y sabe que el toldo no va a aguantar.`,
+    `<em>No hay en él odio. Hay reconocimiento. La peor forma de miedo: la que sabe exactamente a qué le tiene miedo.</em>`
+  ],
+  opts:[
+    {txt:'Ver los días siguientes',go:'dias_convivencia'},
+  ]
+},
+
+dias_convivencia:{
+  scene:'querandies_contacto', label:'Primeros Días — Puerto de Buenos Aires', year:'1536',
+  loc:'Río de la Plata — Febrero-Junio 1536', addItem:null,
+  text:[
+    `Durante catorce días, los querandíes traen comida. Cada mañana aparecen con venado, pescado, grasa. Los españoles lo consumen todo.`,
+    `Los números no cuadran desde el principio: hay más de mil quinientos españoles. Los querandíes de la zona son algunos cientos. Lo que traen alcanza para ellos, sobra para cien españoles hambrientos. No sobra para mil quinientos.`,
+    `El día quince, los querandíes no vienen.`,
+    `El día dieciséis tampoco.`,
+    `Para los españoles, esto es un acto de hostilidad, una traición, una declaración de guerra. Para los querandíes, probablemente, es simple lógica: <em>ya no queda suficiente.</em>`,
+    `Pedro de Mendoza envía mensajeros. Los mensajeros regresan sin respuesta. Mendoza, desde su catre de enfermo, dicta una orden.`
+  ],
+  opts:[
+    {txt:'Leer la orden de Mendoza',go:'orden_mendoza'},
+    {txt:'Ir al campamento querandí antes de que sea tarde',go:'ultimo_momento'},
+    {txt:'Negarte a colaborar con Mendoza y defender a los querandíes',go:'querandies_no_colaborar'},
+    {txt:'Quedarte en tierra de nadie cuando empieza la batalla',go:'querandies_atacado'},
+  ]
+},
+
+ultimo_momento:{
+  scene:'querandies_campamento', label:'Toldería Querandí — Última Visita', year:'1536',
+  loc:'Pampa Bonaerense — Junio 1536', addItem:null,
+  text:[
+    `El campamento querandí está más silencioso que de costumbre. Muchos toldos ya están desmontados. Las mujeres atan bultos. Los niños están quietos, algo inusual en ellos.`,
+    `El cacique te ve llegar y no hace nada por irse. Espera, de pie, con los brazos cruzados.`,
+    `No hay palabras posibles. Señalas el campamento español, luego tus manos abiertas: <em>venid, hablemos</em>. Él niega con la cabeza, despacio.`,
+    `Señala el norte, luego a su gente, luego al norte otra vez: <em>nos vamos.</em>`,
+    `No con ira. Con la certeza tranquila de quien ha tomado una decisión que sabe que es la correcta. <em>No huyen: se retiran. Hay una diferencia.</em>`,
+    `Antes de girarse, te mira un segundo. En ese segundo cabe todo lo que ninguno de los dos sabe decir en ningún idioma.`
+  ],
+  opts:[
+    {txt:'Ver la orden de Mendoza y lo que viene',go:'orden_mendoza'},
+  ]
+},
+
+orden_mendoza:{
+  scene:'rio_plata', label:'Campamento Español — Puerto de Buenos Aires', year:'1536',
+  loc:'Río de la Plata — Junio 1536', addItem:null,
+  text:[
+    `La orden es breve: Diego de Mendoza, hermano del Adelantado, saldrá con <em>trescientos hombres armados</em> a buscar a los querandíes y <em>"traerlos al servicio de Su Majestad o castigar su desobediencia."</em>`,
+    `Diego de Mendoza es un soldado experimentado. Sus trescientos hombres llevan arcabuces, ballestas, espadas, cotas de malla. Los querandíes tienen arcos, lanzas y boleadoras.`,
+    `Schmidl, a tu lado, escribe en su cuaderno. <strong>"Esta noche no dormiré,"</strong> dice, sin dejar de escribir.`,
+    `El ejército sale al amanecer. El polvo de sus botas deja una nube que tarda en disiparse.`,
+    `<em>Diego de Mendoza no volverá.</em>`
+  ],
+  opts:[
+    {txt:'Seguir a la columna de Diego de Mendoza',go:'batalla_inicio'},
+    {txt:'Quedarte en el campamento y esperar',go:'espera_campamento'},
+  ]
+},
+
+espera_campamento:{
+  scene:'rio_plata', label:'Campamento Español — Esperando', year:'1536',
+  loc:'Río de la Plata — Junio 1536', addItem:null,
+  text:[
+    `La espera en el campamento es un tipo particular de infierno. Hay hambre: el bizcocho se acabó hace semanas, el pescado del río no alcanza para todos, los caballos que trajeron de España están flacos y algunos ya han sido sacrificados para comer.`,
+    `Los soldados que quedaron hablan poco. Algunos rezan. El fraile franciscano lleva días escribiendo una carta a sus superiores en Sevilla que, si sale bien, tardará seis meses en llegar.`,
+    `Al segundo día, llegan corriendo tres soldados de la columna de Diego. Están heridos. Uno apenas puede hablar.`,
+    `<strong>"Los indios... quemaron los barcos... flechas ardiendo... Diego ha muerto..."</strong>`,
+    `El campamento se queda en silencio. Un silencio que dura, que pesa, que cambia todo lo que viene después.`
+  ],
+  opts:[
+    {txt:'Ir a ver el resultado de la batalla',go:'batalla_aftermath'},
+  ]
+},
+
+// ─── LA BATALLA ───────────────────────────────────────────────
+batalla_inicio:{
+  scene:'batalla', label:'La Batalla — Orillas del Riachuelo', year:'1536',
+  loc:'Pampa Bonaerense — Junio 1536', addItem:null,
+  text:[
+    `Los querandíes no huyeron. Esperaban.`,
+    `La batalla ocurre en la orilla del Riachuelo, un afluente pequeño del Plata, a pocos kilómetros del campamento. Los querandíes han formado una coalición con los timbúes y con guerreros llegados del norte. Son más de los que Diego esperaba.`,
+    `La superioridad de las armas de fuego españolas se anula en la hierba alta: los arcabuces son lentos de cargar, la visibilidad es escasa, los querandíes conocen cada palmo del terreno. Las boleadoras derriban a los soldados antes de que puedan recargar.`,
+    `Y entonces, desde el río, llegan las flechas ardiendo.`,
+    `Cuatro navíos españoles fondeados cerca de la orilla empiezan a arder. Las llamas suben rápido, alimentadas por la brea y la madera seca. Desde la orilla, el fuego ilumina la batalla con una luz anaranjada que hace todo más irreal.`
+  ],
+  opts:[
+    {txt:'Ver la muerte de Diego de Mendoza',go:'muerte_diego'},
+    {txt:'Observar a los querandíes en la batalla',go:'querandies_batalla'},
+  ]
+},
+
+muerte_diego:{
+  scene:'batalla', label:'La Batalla — Junio 1536', year:'1536',
+  loc:'Pampa Bonaerense — Junto al Riachuelo', addItem:null,
+  text:[
+    `Diego de Mendoza muere en la primera hora de combate. Schmidl lo registrará así: <em>"murió allí Diego de Mendoza con otros treinta peones"</em>.`,
+    `Con él mueren soldados de Burgos, de Extremadura, de Alemania, de lugares que no tienen nombre en ningún mapa de América. Mueren con las armaduras oxidadas por el agua salada del cruce, en tierra que no les pertenece, por una orden que ninguno cuestionó en voz alta.`,
+    `Los supervivientes españoles se repliegan en desorden.`,
+    `<em>No es una derrota total: los españoles tienen más hombres, más barcos, más armas. Pero en este día, en este lugar, los querandíes ganaron. Y lo supieron.</em>`
+  ],
+  opts:[
+    {txt:'Ver las consecuencias para ambos lados',go:'batalla_aftermath'},
+  ]
+},
+
+querandies_batalla:{
+  scene:'batalla', label:'La Batalla — Perspectiva Querandí', year:'1536',
+  loc:'Pampa Bonaerense — Junto al Riachuelo', addItem:null,
+  text:[
+    `Los querandíes pelean con una precisión que viene del conocimiento. Conocen la hierba, la luz, el viento. Saben dónde pisa el venado y saben dónde va a pisar un soldado cargado con veinte kilos de metal.`,
+    `Las boleadoras no son solo armas de caza: en batalla, enrolladas en las piernas de un hombre con armadura, lo derriban sin matarlo, y un hombre en el suelo con armadura no puede levantarse solo.`,
+    `Los guerreros que prendieron las flechas tardaron días en hacerlo. Empaparon la punta en resina de árbol, la dejaron secar, calcularon la distancia y el viento. <em>No es un acto de desesperación: es ingeniería.</em>`,
+    `Pero también hay muertos querandíes. Muchos. Los arcabuces, cuando disparan, no distinguen. Las familias que esperan al norte oirán los nombres de sus muertos esta noche.`
+  ],
+  opts:[
+    {txt:'Ver las consecuencias',go:'batalla_aftermath'},
+  ]
+},
+
+batalla_aftermath:{
+  scene:'rio_plata', label:'Campamento Español — Tras la Batalla', year:'1536',
+  loc:'Río de la Plata — Junio-Agosto 1536', addItem:null,
+  text:[
+    `Pedro de Mendoza, desde su catre, ordena represalias. Siete querandíes capturados son ahorcados y sus cuerpos colgados a la vista del campamento. <em>Para escarmiento</em>, dicta la orden.`,
+    `El asedio querandí continúa durante meses. No con grandes batallas: con presión constante. Grupos pequeños que atacan a los que se alejan del campamento, que cortan el acceso al río, que queman los sembrados que los españoles intentan plantar.`,
+    `El hambre que vuelve es peor que la primera. Schmidl lo escribirá sin disimulo: <em>ratas, ratones, víboras, zapatos, cueros</em>. Tres soldados son ejecutados por haber matado y comido un caballo sin permiso.`,
+    `<em>La ciudad que Mendoza llamó "del Buen Ayre" se convierte, en pocos meses, en un lugar donde la gente muere de hambre a la vista de una pampa que tiene todo para alimentarlos. La paradoja perfecta de la conquista.</em>`
+  ],
+  opts:[
+    {txt:'Seguir a los querandíes en su retirada al norte',go:'retirada_norte'},
+    {txt:'Ver el fin de Mendoza',go:'fin_mendoza'},
+  ]
+},
+
+// ─── LA RETIRADA ──────────────────────────────────────────────
+retirada_norte:{
+  scene:'retirada', label:'Delta del Paraná — Norte de Buenos Aires', year:'1536',
+  loc:'Delta del Paraná — Tierras del Norte', addItem:null,
+  text:[
+    `Los querandíes y sus aliados se retiran hacia el norte en grupos familiares. No es una huida: es un movimiento estratégico que lleva semanas planeado.`,
+    `Siguen el Paraná hacia arriba, hacia el delta, hacia las islas y los canales donde los barcos españoles no pueden seguirles fácilmente. Llevan sus toldos, sus herramientas, sus boleadoras, sus niños. Se llevan también el conocimiento del terreno, que es la riqueza más grande que tienen.`,
+    `El cacique camina al frente, sin mirar atrás. A su lado, una mujer lleva a un niño dormido. El niño no sabe que está siendo exiliado de la tierra donde nació. Dormirá en tierras nuevas y crecerá llamando hogar a lo que antes era solo río.`,
+    `<em>Los zonas donde se retiran serán hoy el partido de Tigre, San Fernando, el delta bonaerense. Los querandíes permanecerán autónomos durante décadas más antes de que la presión, las enfermedades y el tiempo los diluyan en el silencio de la historia.</em>`
+  ],
+  opts:[
+    {txt:'Ver qué quedará de todo esto',go:'epilogo_querandies'},
+    {txt:'Regresar al presente',go:'regreso_presente'},
+  ]
+},
+
+epilogo_querandies:{
+  scene:'retirada', label:'Delta del Paraná — Tiempo Presente', year:'1536',
+  loc:'Delta del Paraná — Tierras del Norte', addItem:null,
+  text:[
+    `Los querandíes como pueblo diferenciado desaparecerán antes del siglo XVII. No de una vez: lentamente, absorbidos por otros grupos, diezmados por viruela y sarampión, europeos contra los que ningún cuerpo americano tenía defensa.`,
+    `Sus descendientes, mezclados con guaraníes, con españoles, con africanos, llenarán con el tiempo toda la cuenca del Plata. <em>La Argentina es, entre otras muchas cosas, querandí.</em>`,
+    `El nombre "Buenos Aires" que Mendoza puso a aquel primer campamento fracasado sobrevivirá. La ciudad que nació después, la de 1580, la de Juan de Garay, la real, tiene hoy quince millones de habitantes.`,
+    `Bajo el asfalto y el cemento del barrio de San Telmo, donde se dio la primera batalla, a dos metros de profundidad, están los huesos de todos ellos mezclados: españoles, querandíes, africanos. La ciudad se construyó sobre ellos sin pedirles permiso.`,
+    `<em>Eso también es historia.</em>`
+  ],
+  opts:[
+    {txt:'Volver al presente',go:'regreso_presente'},
+  ]
+},
+
+fin_mendoza:{
+  scene:'barco_cubierta', label:'Atlántico — Regreso a España', year:'1537',
+  loc:'Océano Atlántico — Abril 1537', addItem:null,
+  text:[
+    `Pedro de Mendoza abandona Buenos Aires en abril de 1537. Ya no puede andar. Lo suben al barco en una silla.`,
+    `No lo verá nunca más, ese primer Buenos Aires que fundó y que no prosperó. Morirá en el Atlántico el <em>23 de junio de 1537</em>, a cuarenta y cuatro años, sin haber visto ni una sola cosecha de la tierra que reclamó para el rey.`,
+    `Su nombre quedará en los mapas. El Adelantado del Río de la Plata. Fundador de Buenos Aires. Lo que no quedará en los mapas: el nombre del marinero que escribió el diario, los nombres de los querandíes que trajeron comida catorce días, los nombres de los muertos de ambos lados en la orilla del Riachuelo.`,
+    `Los mapas tienen mala memoria. Los legajos del Archivo General de Indias la tienen mejor. Para eso sirven.`
+  ],
+  opts:[
+    {txt:'Volver al presente',go:'regreso_presente'},
+  ]
+},
+
+// ─── REGRESO ──────────────────────────────────────────────────
+regreso_presente:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — El Presente', year:'HOY',
+  loc:'Sevilla, España — El Presente', addItem:null,
+  text:[
+    `El papel se enfría entre tus manos. El olor a sal y a madera mojada se disuelve en el olor a polvo viejo y a aire acondicionado del archivo.`,
+    `Estás de nuevo en la sala de Patronato Real. El archivero mayor está de pie en la puerta, mirándote con esa expresión de quien ya lo sabía.`,
+    `<strong>"¿Lo vio?"</strong> pregunta.`,
+    `No hace falta responder. Lo sabe.`,
+    `<strong>"Hay cuarenta y tres mil legajos en este archivo,"</strong> dice. <strong>"Cada uno de ellos es una puerta. La mayoría está cerrada. Algunas están entreabiertas. Unas pocas, como esta, se abren del todo si las tocas con las manos en el momento correcto."</strong>`,
+    `Deposita con cuidado el legajo en el cajón 7. Ata de nuevo la cuerda roja. <strong>"Buenos Aires fue refundada en 1580 por Juan de Garay. La ciudad que existe hoy tiene quince millones de habitantes. Y debajo de sus calles, a dos metros de profundidad, están los huesos de todos los que estuvieron antes."</strong>`,
+    `<em>Eso también es historia. Y ahora tú lo sabes.</em>`
+  ],
+  opts:[
+    {txt:'Volver a empezar con otro documento',go:'start'},
+    {txt:'Leer la crónica de Schmidl',go:'leer_schmidl_final'},
+    {txt:'Revisar el diario del marinero',go:'leer_diario_final'},
+    {txt:'Ver tu progreso en la expedición',go:'_stats_'},
+  ]
+},
+
+leer_schmidl_final:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — El Presente', year:'HOY',
+  loc:'Sevilla, España', addItem:'cronica_schmidl',
+  text:[`El archivero saca una copia del estante y la pone sobre la mesa. <em>"Ulrico Schmidl publicó su crónica en Francfort en 1567. Fue el primer libro impreso sobre el Río de la Plata. Lo escribió en alemán, sin heroísmo ni vergüenza. Solo lo que vio."</em>`],
+  opts:[
+    {txt:'Leer el documento',go:'leer_schmidl_final', doc:'cronica_schmidl'},
+    {txt:'Explorar otro documento',go:'regreso_presente'},
+  ]
+},
+
+leer_diario_final:{
+  scene:'archivo_entrada', label:'Archivo General de Indias — El Presente', year:'HOY',
+  loc:'Sevilla, España', addItem:null,
+  text:[`El diario del marinero anónimo sigue en el cajón 7. El archivero asiente cuando lo miras. <em>"Ya lo ha leído con el cuerpo. Ahora puede leerlo con los ojos."</em>`],
+  opts:[
+    {txt:'Leer el documento',go:'leer_diario_final', doc:'diario_marinero'},
+    {txt:'Volver a empezar',go:'start'},
+  ]
+},
+
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  ESCENAS — CANVAS
+// ═══════════════════════════════════════════════════════════════
+const SCENES = {
+  archivo_entrada: drawArchivoEntrada,
+  sala_legajos: drawSalaLegajos,
+  barco_cubierta: drawBarcoCubierta,
+  barco_bodega: drawBarcoBodega,
+  barco_camara: drawBarcoCamara,
+  rio_plata: drawRioPlata,
+  querandies_contacto: drawQuerandiesContacto,
+  querandies_campamento: drawQuerandiesCampamento,
+  batalla: drawBatalla,
+  retirada: drawRetirada,
+};
+
+function getCtx(){
+  const c=document.getElementById('scene-canvas');
+  const w=document.getElementById('scene-wrap');
+  c.width=w.offsetWidth; c.height=w.offsetHeight;
+  return {c,x:c.getContext('2d'),W:c.width,H:c.height};
+}
+
+function drawArchivoEntrada(){
+  const{x:g,W,H}=getCtx();
+
+  // Fondo gradiente cálido
+  const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0a0805'); bg.addColorStop(0.5,'#16100a'); bg.addColorStop(1,'#221808');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+
+  // Suelo de mármol con perspectiva
+  const floor=g.createLinearGradient(0,H*.65,0,H);
+  floor.addColorStop(0,'#2a1c0a'); floor.addColorStop(1,'#1a1006');
+  g.fillStyle=floor; g.fillRect(0,H*.65,W,H*.35);
+  // baldosas con perspectiva
+  g.strokeStyle='rgba(80,55,20,0.4)'; g.lineWidth=0.7;
+  const vp={x:W/2,y:H*.65};
+  for(let c=0;c<=12;c++){
+    const x=c*(W/12);
+    g.beginPath();g.moveTo(x,H);g.lineTo(vp.x+(x-vp.x)*0.1,H*.65);g.stroke();
+  }
+  for(let r=0;r<=5;r++){
+    const t=r/5; const y=H*.65+t*(H-H*.65);
+    g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();
+  }
+
+  // Paredes laterales con profundidad
+  const wallL=g.createLinearGradient(0,0,W*.15,0);
+  wallL.addColorStop(0,'#0a0805'); wallL.addColorStop(1,'#1a1208');
+  g.fillStyle=wallL; g.fillRect(0,0,W*.06,H*.65);
+  const wallR=g.createLinearGradient(W*.85,0,W,0);
+  wallR.addColorStop(0,'#1a1208'); wallR.addColorStop(1,'#0a0805');
+  g.fillStyle=wallR; g.fillRect(W*.94,0,W*.06,H*.65);
+
+  // Techo artesonado con detalle
+  g.fillStyle='#120e08'; g.fillRect(0,0,W,H*.07);
+  const moldura=g.createLinearGradient(0,H*.07,0,H*.09);
+  moldura.addColorStop(0,'#5a3c18'); moldura.addColorStop(1,'#2a1c0a');
+  g.fillStyle=moldura; g.fillRect(0,H*.07,W,H*.025);
+  // Casetones del techo
+  g.strokeStyle='rgba(100,70,25,0.5)'; g.lineWidth=1.2;
+  for(let i=0;i<W;i+=72){
+    g.strokeRect(i+4,3,64,H*.065);
+    g.strokeStyle='rgba(140,100,35,0.2)'; g.strokeRect(i+10,7,52,H*.045);
+    g.strokeStyle='rgba(100,70,25,0.5)';
+  }
+
+  // Columnas con fuste acanalado y detalle arquitectónico
+  [.1,.32,.54,.76,.9].forEach((p,idx)=>{
+    if(idx===2) return; // hueco central para ventana
+    const cx=W*p;
+    // Fuste
+    const cg=g.createLinearGradient(cx-14,0,cx+14,0);
+    cg.addColorStop(0,'#2a1808'); cg.addColorStop(0.3,'#7a5228'); cg.addColorStop(0.7,'#6a4420'); cg.addColorStop(1,'#2a1808');
+    g.fillStyle=cg; g.fillRect(cx-14,H*.09,28,H*.58);
+    // Acanaladuras
+    g.strokeStyle='rgba(0,0,0,0.25)'; g.lineWidth=1;
+    for(let a=0;a<4;a++){
+      g.beginPath();g.moveTo(cx-10+a*7,H*.09);g.lineTo(cx-10+a*7,H*.67);g.stroke();
+    }
+    // Capitel
+    const cap=g.createLinearGradient(cx-18,H*.09,cx+18,H*.09);
+    cap.addColorStop(0,'#3a2210'); cap.addColorStop(0.5,'#9a6830'); cap.addColorStop(1,'#3a2210');
+    g.fillStyle=cap; g.fillRect(cx-20,H*.09,40,18);
+    g.fillRect(cx-16,H*.09+18,32,8);
+    // Basa
+    g.fillStyle=cap; g.fillRect(cx-20,H*.65,40,12);
+    g.fillRect(cx-16,H*.65+12,32,6);
+  });
+
+  // Ventana central con luz volumétrica
+  const vx=W*.5, vy=H*.08;
+  const vw=90, vh=H*.38;
+  // Luz difusa del exterior
+  const lightBeam=g.createLinearGradient(vx-60,vy,vx+60,H*.65);
+  lightBeam.addColorStop(0,'rgba(255,220,140,0.12)');
+  lightBeam.addColorStop(1,'rgba(255,180,80,0.02)');
+  g.fillStyle=lightBeam;
+  g.beginPath();g.moveTo(vx-vw/2-20,vy);g.lineTo(vx+vw/2+20,vy);
+  g.lineTo(vx+vw,H*.65);g.lineTo(vx-vw,H*.65);g.fill();
+  // Marco ventana
+  g.fillStyle='rgba(255,210,130,0.18)'; g.fillRect(vx-vw/2,vy,vw,vh);
+  g.strokeStyle='#8a6028'; g.lineWidth=3;
+  g.strokeRect(vx-vw/2,vy,vw,vh);
+  // Cruz de ventana
+  g.lineWidth=2.5;
+  g.beginPath();g.moveTo(vx,vy);g.lineTo(vx,vy+vh);g.stroke();
+  g.beginPath();g.moveTo(vx-vw/2,vy+vh*.45);g.lineTo(vx+vw/2,vy+vh*.45);g.stroke();
+  // Reflejo en suelo
+  g.fillStyle='rgba(255,200,100,0.06)';
+  g.beginPath();g.ellipse(vx,H*.72,50,12,0,0,Math.PI*2);g.fill();
+  // Polvo en el haz
+  g.fillStyle='rgba(255,220,140,0.7)';
+  for(let i=0;i<24;i++){
+    const px=vx-40+Math.random()*80, py=vy+Math.random()*vh;
+    g.beginPath();g.arc(px,py,0.6+Math.random()*0.6,0,Math.PI*2);g.fill();
+  }
+
+  // Estanterías con perspectiva y legajos detallados
+  [[W*.17,H*.18,110,H*.44],[W*.83,H*.18,110,H*.44]].forEach(([sx,sy,sw,sh])=>{
+    // Estructura
+    const shelfGrad=g.createLinearGradient(sx-sw/2,0,sx+sw/2,0);
+    shelfGrad.addColorStop(0,'#2a1808'); shelfGrad.addColorStop(0.5,'#5a3818'); shelfGrad.addColorStop(1,'#2a1808');
+    g.fillStyle=shelfGrad; g.fillRect(sx-sw/2-4,sy-4,sw+8,sh+8);
+    g.fillStyle='#1a1006'; g.fillRect(sx-sw/2,sy,sw,sh);
+    // Tableros
+    g.fillStyle=shelfGrad;
+    for(let row=0;row<=5;row++){
+      g.fillRect(sx-sw/2-2,sy+row*(sh/5)-3,sw+4,6);
+    }
+    // Legajos con variedad
+    const legColors=[
+      '#8a2a18','#1e3a6a','#1a4a1a','#6a4a1a','#4a1a5a',
+      '#7a4a18','#2a5a6a','#5a2a1a','#3a5a2a','#8a5a18'
+    ];
+    for(let row=0;row<5;row++){
+      const rowY=sy+row*(sh/5)+6;
+      const legH=sh/5-14;
+      let lx=sx-sw/2+4;
+      while(lx < sx+sw/2-8){
+        const lw=10+Math.random()*8;
+        if(lx+lw > sx+sw/2-4) break;
+        g.fillStyle=legColors[Math.floor(Math.random()*legColors.length)];
+        g.fillRect(lx,rowY,lw,legH);
+        // lomo
+        g.strokeStyle='rgba(0,0,0,0.3)'; g.lineWidth=0.5;
+        g.strokeRect(lx,rowY,lw,legH);
+        // título simulado
+        g.strokeStyle='rgba(255,220,150,0.3)'; g.lineWidth=0.4;
+        g.beginPath();g.moveTo(lx+2,rowY+legH*.3);g.lineTo(lx+lw-2,rowY+legH*.3);g.stroke();
+        g.beginPath();g.moveTo(lx+2,rowY+legH*.6);g.lineTo(lx+lw-2,rowY+legH*.6);g.stroke();
+        lx+=lw+2;
+      }
+    }
+  });
+
+  // Mesa de consulta con legajo abierto
+  const mx=W*.35, my=H*.56, mw=W*.3, mh=H*.1;
+  const tableGrad=g.createLinearGradient(mx,my,mx,my+mh);
+  tableGrad.addColorStop(0,'#4a2e12'); tableGrad.addColorStop(1,'#2a1a08');
+  g.fillStyle=tableGrad; g.fillRect(mx,my,mw,mh);
+  // Borde mesa
+  g.strokeStyle='#6a4020'; g.lineWidth=1.5; g.strokeRect(mx,my,mw,mh);
+  // Patas
+  g.fillStyle='#2a1808';
+  [[mx+8,my+mh],[mx+mw-8,my+mh]].forEach(([lx,ly])=>{
+    g.fillRect(lx-4,ly,8,H*.08);
+  });
+  // Legajo abierto
+  const lox=mx+mw*.15, loy=my-H*.065, low=mw*.7, loh=H*.075;
+  g.fillStyle='#d4b870'; g.fillRect(lox,loy,low,loh);
+  g.fillStyle='#c8a858'; g.fillRect(lox+low/2,loy,1.5,loh); // pliegue
+  // Líneas de texto simuladas
+  g.strokeStyle='rgba(80,50,10,0.35)'; g.lineWidth=0.6;
+  for(let tl=0;tl<5;tl++){
+    const ty2=loy+8+tl*(loh-16)/4;
+    g.beginPath();g.moveTo(lox+6,ty2);g.lineTo(lox+low/2-4,ty2);g.stroke();
+    g.beginPath();g.moveTo(lox+low/2+4,ty2);g.lineTo(lox+low-6,ty2);g.stroke();
+  }
+  g.strokeStyle='#8a6030'; g.lineWidth=1; g.strokeRect(lox,loy,low,loh);
+
+  // Lámpara de pie junto a la mesa
+  g.strokeStyle='#5a3a15'; g.lineWidth=3;
+  g.beginPath();g.moveTo(W*.67,H*.65);g.lineTo(W*.67,H*.28);g.stroke();
+  g.beginPath();g.moveTo(W*.63,H*.65);g.lineTo(W*.71,H*.65);g.stroke();
+  const lampGlow=g.createRadialGradient(W*.67,H*.3,0,W*.67,H*.3,55);
+  lampGlow.addColorStop(0,'rgba(255,200,80,0.22)');
+  lampGlow.addColorStop(1,'transparent');
+  g.fillStyle=lampGlow; g.fillRect(W*.5,H*.18,W*.34,H*.4);
+  g.fillStyle='#c8a030';
+  g.beginPath();g.moveTo(W*.62,H*.28);g.lineTo(W*.72,H*.28);g.lineTo(W*.69,H*.34);g.lineTo(W*.65,H*.34);g.closePath();g.fill();
+
+  // Figura del archivero (silueta)
+  const ax=W*.52, ay=H*.48;
+  g.fillStyle='rgba(20,14,6,0.85)';
+  g.beginPath();g.ellipse(ax,ay-H*.09,H*.028,H*.032,0,0,Math.PI*2);g.fill(); // cabeza
+  g.beginPath();g.roundRect(ax-H*.025,ay-H*.07,H*.05,H*.1,4);g.fill(); // torso
+  g.beginPath();g.roundRect(ax-H*.018,ay+H*.03,H*.014,H*.07,3);g.fill(); // pierna izq
+  g.beginPath();g.roundRect(ax+H*.004,ay+H*.03,H*.014,H*.07,3);g.fill(); // pierna der
+
+  // Vignette final
+  const vg=g.createRadialGradient(W*.5,H*.5,H*.1,W*.5,H*.5,H*.72);
+  vg.addColorStop(0,'transparent'); vg.addColorStop(1,'rgba(4,2,0,.72)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawSalaLegajos(){
+  const{x:g,W,H}=getCtx();
+  g.fillStyle='#080604'; g.fillRect(0,0,W,H);
+  const vx=W*.5,vy=H*.32;
+  // suelo perspectiva
+  const fl=g.createLinearGradient(0,vy,0,H);
+  fl.addColorStop(0,'#100a04');fl.addColorStop(1,'#1a1208');
+  g.fillStyle=fl;
+  g.beginPath();g.moveTo(0,vy);g.lineTo(W,vy);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.strokeStyle='rgba(70,45,15,.35)'; g.lineWidth=.7;
+  for(let i=0;i<=10;i++){const x=i*W/10; g.beginPath();g.moveTo(x,H);g.lineTo(vx,vy);g.stroke();}
+  // estanterías perspectiva
+  for(let i=0;i<5;i++){
+    const t=i/4.5;
+    const sw=W*(.04+t*.14), sh=(H-vy)*(1-t*.55), sy=vy+t*H*.08;
+    const lx=W*(.02+t*.06), rx=W-lx-sw;
+    [[lx,sy],[rx,sy]].forEach(([x,y])=>{
+      g.fillStyle=`rgba(${55+t*25},${32+t*12},${8+t*4},.9)`;
+      g.fillRect(x,y,sw,sh);
+      const rws=Math.max(3,Math.round(5*(1-t*.35)));
+      for(let r=0;r<rws;r++) for(let c=0;c<4;c++){
+        const hue=(r*41+c*23+i*59)%360;
+        g.fillStyle=`hsl(${hue},55%,${22+t*12}%)`;
+        g.fillRect(x+2+c*(sw-4)/4,y+4+r*sh/(rws+1),(sw-4)/4-1,sh/(rws+1)-2);
+      }
+    });
+  }
+  // techo
+  g.fillStyle='#050403'; g.fillRect(0,0,W,vy);
+  g.strokeStyle='#3a2208'; g.lineWidth=1.5;
+  for(let i=0;i<4;i++){g.beginPath();g.arc(W*.12+i*W*.25,vy,W*.1,Math.PI,0);g.stroke();}
+  // lámpara
+  const lg=g.createRadialGradient(vx,vy*.7,0,vx,vy*.7,50);
+  lg.addColorStop(0,'rgba(255,190,60,.2)'); lg.addColorStop(1,'transparent');
+  g.fillStyle=lg; g.fillRect(0,0,W,vy);
+  g.fillStyle='#c8a030'; g.beginPath();g.arc(vx,vy*.7,6,0,Math.PI*2);g.fill();
+  // legajo brillante
+  const lgr=g.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,30);
+  lgr.addColorStop(0,'rgba(200,160,60,.25)'); lgr.addColorStop(1,'transparent');
+  g.fillStyle=lgr; g.fillRect(W*.38,H*.38,W*.24,H*.18);
+  g.fillStyle='#c09050'; g.fillRect(W*.44,H*.44,W*.12,H*.08);
+  g.strokeStyle='#d4b060'; g.lineWidth=1.5; g.strokeRect(W*.44,H*.44,W*.12,H*.08);
+  const vg=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.8);
+  vg.addColorStop(0,'transparent'); vg.addColorStop(1,'rgba(0,0,0,.75)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawBarcoCubierta(){
+  const{x:g,W,H}=getCtx();
+
+  // Cielo nocturno con gradiente rico
+  const sky=g.createLinearGradient(0,0,0,H*.55);
+  sky.addColorStop(0,'#020810');sky.addColorStop(.4,'#081828');sky.addColorStop(.8,'#0e2840');sky.addColorStop(1,'#183858');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.55);
+
+  // Vía láctea sutil
+  g.fillStyle='rgba(180,200,255,0.04)';
+  g.beginPath();g.ellipse(W*.6,H*.15,W*.35,H*.08,0.4,0,Math.PI*2);g.fill();
+
+  // Estrellas con brillo variable
+  for(let i=0;i<70;i++){
+    const sx=Math.random()*W, sy=Math.random()*H*.42;
+    const sr=0.4+Math.random()*1.2, bright=0.4+Math.random()*0.6;
+    g.fillStyle=`rgba(210,225,255,${bright})`;
+    g.beginPath();g.arc(sx,sy,sr,0,Math.PI*2);g.fill();
+    if(sr>0.9){ // halo para estrellas grandes
+      const halo=g.createRadialGradient(sx,sy,0,sx,sy,sr*4);
+      halo.addColorStop(0,`rgba(200,220,255,${bright*0.3})`);
+      halo.addColorStop(1,'transparent');
+      g.fillStyle=halo;g.fillRect(sx-sr*4,sy-sr*4,sr*8,sr*8);
+    }
+  }
+
+  // Luna con halo y detalle
+  const lx=W*.14,ly=H*.1;
+  const lunaHalo=g.createRadialGradient(lx,ly,12,lx,ly,55);
+  lunaHalo.addColorStop(0,'rgba(255,240,190,0.18)');lunaHalo.addColorStop(1,'transparent');
+  g.fillStyle=lunaHalo;g.fillRect(lx-55,ly-55,110,110);
+  g.fillStyle='rgba(245,238,200,0.9)';g.beginPath();g.arc(lx,ly,16,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(200,190,150,0.3)';g.beginPath();g.arc(lx+4,ly-3,5,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(200,190,150,0.2)';g.beginPath();g.arc(lx-6,ly+5,3,0,Math.PI*2);g.fill();
+
+  // Nubes con varias capas
+  [[W*.2,H*.09,110,38,0.7],[W*.55,H*.07,140,44,0.75],[W*.8,H*.11,95,32,0.65]].forEach(([cx,cy,rw,rh,op])=>{
+    const cg2=g.createRadialGradient(cx,cy,0,cx,cy,rw);
+    cg2.addColorStop(0,`rgba(28,50,80,${op})`);cg2.addColorStop(1,'transparent');
+    g.fillStyle=cg2;g.beginPath();g.ellipse(cx,cy,rw,rh,0,0,Math.PI*2);g.fill();
+    g.fillStyle=`rgba(35,62,95,${op*0.7})`;
+    g.beginPath();g.ellipse(cx-rw*.2,cy+rh*.2,rw*.7,rh*.7,0,0,Math.PI*2);g.fill();
+  });
+
+  // Mar con olas detalladas
+  const sea=g.createLinearGradient(0,H*.5,0,H);
+  sea.addColorStop(0,'#0c2238');sea.addColorStop(.4,'#071a2a');sea.addColorStop(1,'#040e18');
+  g.fillStyle=sea; g.fillRect(0,H*.5,W,H*.5);
+
+  // Reflejos de luna en el mar
+  const moonRef=g.createLinearGradient(lx-20,H*.52,lx+20,H);
+  moonRef.addColorStop(0,'rgba(245,238,180,0.12)');moonRef.addColorStop(1,'transparent');
+  g.fillStyle=moonRef;
+  g.beginPath();g.moveTo(lx-8,H*.52);g.lineTo(lx+8,H*.52);g.lineTo(lx+25,H);g.lineTo(lx-25,H);g.fill();
+
+  // Olas con cresta blanca
+  for(let i=0;i<7;i++){
+    const alpha=0.55-i*0.06, lw=1.8+i*0.15;
+    g.strokeStyle=`rgba(40,100,165,${alpha})`; g.lineWidth=lw;
+    g.beginPath();
+    for(let wx=0;wx<=W;wx+=12){
+      const wy=H*(.51+i*.07)+Math.sin(wx*.045+i*1.5)*9;
+      wx===0?g.moveTo(wx,wy):g.lineTo(wx,wy);
+    }
+    g.stroke();
+    if(i<3){ // Crestas blancas
+      g.strokeStyle=`rgba(180,210,240,${0.12-i*0.03})`; g.lineWidth=0.8;
+      g.beginPath();
+      for(let wx=0;wx<=W;wx+=12){
+        const wy=H*(.51+i*.07)+Math.sin(wx*.045+i*1.5)*9-1.5;
+        wx===0?g.moveTo(wx,wy):g.lineTo(wx,wy);
+      }
+      g.stroke();
+    }
+  }
+
+  // Barco con más detalle
+  const shipX=W*.22,shipW=W*.56,shipY=H*.3,shipH=H*.32;
+  // Sombra del casco en el agua
+  g.fillStyle='rgba(0,0,0,0.3)';
+  g.beginPath();
+  g.moveTo(shipX-8,shipY+shipH*1.02);
+  g.quadraticCurveTo(shipX+shipW*.5,shipY+shipH*1.25,shipX+shipW+8,shipY+shipH*1.02);
+  g.quadraticCurveTo(shipX+shipW*.5,shipY+shipH*1.15,shipX-8,shipY+shipH*1.02);
+  g.fill();
+
+  // Casco con madera texturizada
+  const hullG=g.createLinearGradient(shipX,shipY,shipX,shipY+shipH);
+  hullG.addColorStop(0,'#3a2010');hullG.addColorStop(0.5,'#2a1608');hullG.addColorStop(1,'#1a0e04');
+  g.fillStyle=hullG;
+  g.beginPath();
+  g.moveTo(shipX,shipY+shipH*.38);
+  g.lineTo(shipX-12,shipY+shipH);
+  g.quadraticCurveTo(shipX+shipW*.5,shipY+shipH*1.22,shipX+shipW+12,shipY+shipH);
+  g.lineTo(shipX+shipW,shipY+shipH*.38);
+  g.closePath();g.fill();
+  // Tablones del casco
+  g.strokeStyle='rgba(0,0,0,0.2)'; g.lineWidth=1;
+  for(let hl=0;hl<6;hl++){
+    const hy=shipY+shipH*.42+hl*(shipH*.52)/6;
+    g.beginPath();g.moveTo(shipX,hy);g.lineTo(shipX+shipW,hy);g.stroke();
+  }
+  // Portañolas (ventanas del casco)
+  g.fillStyle='rgba(255,160,40,0.4)';
+  for(let po=0;po<5;po++){
+    const px=shipX+shipW*.12+po*(shipW*.18), py=shipY+shipH*.58;
+    g.fillRect(px-5,py-3,10,6);
+    g.strokeStyle='#6a4018';g.lineWidth=0.8;g.strokeRect(px-5,py-3,10,6);
+  }
+
+  // Cubierta con barandilla
+  const deckG=g.createLinearGradient(0,shipY+shipH*.36,0,shipY+shipH*.42);
+  deckG.addColorStop(0,'#5a3818');deckG.addColorStop(1,'#3a2208');
+  g.fillStyle=deckG;g.fillRect(shipX,shipY+shipH*.36,shipW,H*.05);
+  // Tablas de cubierta
+  g.strokeStyle='rgba(0,0,0,0.15)';g.lineWidth=0.8;
+  for(let dk=0;dk<8;dk++){
+    g.beginPath();g.moveTo(shipX+dk*(shipW/8),shipY+shipH*.36);
+    g.lineTo(shipX+dk*(shipW/8),shipY+shipH*.41);g.stroke();
+  }
+  // Escotillas
+  g.fillStyle='#1a0e04';
+  [[shipX+shipW*.25,shipY+shipH*.38],[shipX+shipW*.7,shipY+shipH*.38]].forEach(([hx,hy])=>{
+    g.fillRect(hx-12,hy,24,8);g.strokeStyle='#6a4018';g.lineWidth=1;g.strokeRect(hx-12,hy,24,8);
+  });
+
+  // Mástil central con detalle
+  const mx=shipX+shipW*.5;
+  g.strokeStyle='#5a3818'; g.lineWidth=8;
+  g.beginPath();g.moveTo(mx,shipY-H*.28);g.lineTo(mx,shipY+shipH*.38);g.stroke();
+  g.strokeStyle='#6a4820'; g.lineWidth=2;
+  g.beginPath();g.moveTo(mx-3,shipY-H*.28);g.lineTo(mx-3,shipY+shipH*.38);g.stroke();
+  // Verga mayor
+  g.strokeStyle='#5a3818'; g.lineWidth=5;
+  g.beginPath();g.moveTo(mx-W*.17,shipY-H*.19);g.lineTo(mx+W*.17,shipY-H*.19);g.stroke();
+  // Verga menor
+  g.lineWidth=3;
+  g.beginPath();g.moveTo(mx-W*.1,shipY-H*.28);g.lineTo(mx+W*.1,shipY-H*.28);g.stroke();
+
+  // Vela mayor con pliegues
+  const velG=g.createLinearGradient(mx-W*.14,0,mx+W*.14,0);
+  velG.addColorStop(0,'rgba(195,175,135,.85)');velG.addColorStop(0.4,'rgba(225,205,160,.95)');velG.addColorStop(1,'rgba(195,175,135,.85)');
+  g.fillStyle=velG;
+  g.beginPath();g.moveTo(mx,shipY-H*.25);g.lineTo(mx-W*.15,shipY-H*.04);g.lineTo(mx+W*.15,shipY-H*.04);g.closePath();g.fill();
+  g.strokeStyle='#8a7040'; g.lineWidth=0.8; g.stroke();
+  // Cruz de Santiago en la vela
+  g.strokeStyle='#b02018'; g.lineWidth=3;
+  g.beginPath();g.moveTo(mx,shipY-H*.22);g.lineTo(mx,shipY-H*.07);g.stroke();
+  g.beginPath();g.moveTo(mx-W*.09,shipY-H*.155);g.lineTo(mx+W*.09,shipY-H*.155);g.stroke();
+  // Pliegues de la vela
+  g.strokeStyle='rgba(140,110,60,0.25)'; g.lineWidth=0.8;
+  for(let p=1;p<4;p++){
+    g.beginPath();g.moveTo(mx-W*.12+p*W*.06,shipY-H*.22+p*H*.02);
+    g.lineTo(mx-W*.12+p*W*.07,shipY-H*.05);g.stroke();
+  }
+  // Vela de trinquete
+  const proa=shipX+W*.12;
+  g.strokeStyle='#5a3818'; g.lineWidth=4;
+  g.beginPath();g.moveTo(proa,shipY-H*.13);g.lineTo(proa,shipY+shipH*.36);g.stroke();
+  g.fillStyle='rgba(195,175,130,.82)';
+  g.beginPath();g.moveTo(proa,shipY-H*.11);g.lineTo(shipX,shipY+H*.03);g.lineTo(proa+W*.1,shipY+H*.03);g.closePath();g.fill();
+
+  // Jarcias (cuerdas)
+  g.strokeStyle='rgba(100,75,35,0.5)'; g.lineWidth=0.8;
+  [[mx,shipY-H*.28,shipX+shipW,shipY+shipH*.38],[mx,shipY-H*.28,shipX,shipY+shipH*.38],
+   [mx,shipY-H*.19,shipX+shipW,shipY+shipH*.38],[mx,shipY-H*.19,shipX,shipY+shipH*.38]].forEach(([x1,y1,x2,y2])=>{
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  });
+
+  // Vignette
+  const vg=g.createRadialGradient(W/2,H/2,H*.12,W/2,H/2,H*.72);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(1,3,7,.68)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawBarcoBodega(){
+  const{x:g,W,H}=getCtx();
+  g.fillStyle='#050402'; g.fillRect(0,0,W,H);
+  // costillas barco
+  g.strokeStyle='#3a2208'; g.lineWidth=8;
+  for(let i=0;i<7;i++){
+    const x=W*(.08+i*.13);
+    g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+(i%2===0?-10:10),H*.5,x,H);g.stroke();
+  }
+  g.strokeStyle='#2a1a06'; g.lineWidth=3;
+  for(let j=0;j<H;j+=40){g.beginPath();g.moveTo(0,j);g.lineTo(W,j);g.stroke();}
+  // barriles
+  [[W*.15,H*.55],[W*.25,H*.6],[W*.75,H*.55],[W*.85,H*.58]].forEach(([bx,by])=>{
+    g.fillStyle='#4a2e10';g.beginPath();g.ellipse(bx,by,22,14,0,0,Math.PI*2);g.fill();
+    g.fillStyle='#3a2208';g.fillRect(bx-22,by-14,44,28);
+    g.fillStyle='#4a2e10';g.beginPath();g.ellipse(bx,by-14,22,10,0,0,Math.PI*2);g.fill();
+    g.strokeStyle='#6a4020'; g.lineWidth=1.5;
+    g.beginPath();g.moveTo(bx-22,by-5);g.lineTo(bx+22,by-5);g.stroke();
+    g.beginPath();g.moveTo(bx-22,by+5);g.lineTo(bx+22,by+5);g.stroke();
+  });
+  // caballos (siluetas)
+  [[W*.4,H*.6],[W*.6,H*.62]].forEach(([hx,hy])=>{
+    g.fillStyle='#1a1008';
+    g.beginPath();g.ellipse(hx,hy-18,22,14,-.2,0,Math.PI*2);g.fill();
+    g.beginPath();g.ellipse(hx+18,hy-30,10,16,.4,0,Math.PI*2);g.fill();
+    g.fillRect(hx-10,hy-6,8,20);g.fillRect(hx+2,hy-6,8,20);
+  });
+  // lámpara aceite
+  const lamp=g.createRadialGradient(W*.5,H*.25,0,W*.5,H*.25,60);
+  lamp.addColorStop(0,'rgba(255,180,40,.25)');lamp.addColorStop(1,'transparent');
+  g.fillStyle=lamp; g.fillRect(0,0,W,H*.55);
+  g.fillStyle='#d09030'; g.beginPath();g.arc(W*.5,H*.25,5,0,Math.PI*2);g.fill();
+  const vg=g.createRadialGradient(W*.5,H*.5,H*.05,W*.5,H*.5,H*.6);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.8)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawBarcoCamara(){
+  const{x:g,W,H}=getCtx();
+  const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0e0a06');bg.addColorStop(1,'#1a1008');
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  // suelo madera
+  g.fillStyle='#2a1a08';g.fillRect(0,H*.65,W,H*.35);
+  for(let i=0;i<W;i+=30){g.strokeStyle='#1a1005';g.lineWidth=.6;g.beginPath();g.moveTo(i,H*.65);g.lineTo(i,H);g.stroke();}
+  // paredes
+  g.fillStyle='#1e1408';g.fillRect(0,0,W*.12,H); g.fillRect(W*.88,0,W*.12,H);
+  // ventana ojo de buey
+  const wx=W*.8,wy=H*.3;
+  const seaOut=g.createRadialGradient(wx,wy,0,wx,wy,40);
+  seaOut.addColorStop(0,'#0d2840');seaOut.addColorStop(.7,'#081a2a');seaOut.addColorStop(1,'#040e18');
+  g.fillStyle=seaOut;g.beginPath();g.arc(wx,wy,38,0,Math.PI*2);g.fill();
+  g.strokeStyle='#5a3a15'; g.lineWidth=5;g.beginPath();g.arc(wx,wy,38,0,Math.PI*2);g.stroke();
+  g.strokeStyle='#7a5020'; g.lineWidth=2.5;
+  g.beginPath();g.moveTo(wx-38,wy);g.lineTo(wx+38,wy);g.stroke();
+  g.beginPath();g.moveTo(wx,wy-38);g.lineTo(wx,wy+38);g.stroke();
+  // cama
+  g.fillStyle='#3a2210'; g.fillRect(W*.15,H*.5,W*.3,H*.18);
+  g.fillStyle='#c8b890'; g.fillRect(W*.16,H*.51,W*.28,H*.1);
+  // mesa con mapas
+  g.fillStyle='#2e1c0a'; g.fillRect(W*.2,H*.28,W*.35,H*.2);
+  g.fillStyle='#c8a860'; g.fillRect(W*.22,H*.24,W*.25,H*.16); // mapa
+  g.strokeStyle='#a08040'; g.lineWidth=.8; g.strokeRect(W*.22,H*.24,W*.25,H*.16);
+  g.strokeStyle='rgba(80,60,20,.6)'; g.lineWidth=.6;
+  for(let l=0;l<5;l++){g.beginPath();g.moveTo(W*.23,H*(.27+l*.025));g.lineTo(W*.46,H*(.27+l*.025));g.stroke();}
+  // lámpara sobre mesa
+  const tl=g.createRadialGradient(W*.35,H*.22,0,W*.35,H*.22,55);
+  tl.addColorStop(0,'rgba(255,190,50,.3)');tl.addColorStop(1,'transparent');
+  g.fillStyle=tl; g.fillRect(0,0,W,H*.5);
+  const vg=g.createRadialGradient(W*.35,H*.4,H*.05,W*.5,H*.5,H*.7);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.75)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawRioPlata(){
+  const{x:g,W,H}=getCtx();
+
+  // Cielo al amanecer — capas de color
+  const sky=g.createLinearGradient(0,0,0,H*.48);
+  sky.addColorStop(0,'#0a1828');sky.addColorStop(0.3,'#1a3858');sky.addColorStop(0.6,'#2a6880');sky.addColorStop(1,'#4a8888');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.48);
+
+  // Resplandor del sol en el horizonte
+  const horizGlow=g.createLinearGradient(0,H*.35,0,H*.48);
+  horizGlow.addColorStop(0,'transparent');horizGlow.addColorStop(1,'rgba(255,180,60,0.25)');
+  g.fillStyle=horizGlow; g.fillRect(0,H*.35,W,H*.13);
+
+  // Sol brillante con rayos
+  const sx=W*.74, sy=H*.12;
+  const sunRays=g.createRadialGradient(sx,sy,0,sx,sy,90);
+  sunRays.addColorStop(0,'rgba(255,240,140,0.95)');
+  sunRays.addColorStop(0.2,'rgba(255,210,60,0.6)');
+  sunRays.addColorStop(0.5,'rgba(255,170,30,0.18)');
+  sunRays.addColorStop(1,'transparent');
+  g.fillStyle=sunRays; g.fillRect(sx-90,sy-90,180,180);
+  g.fillStyle='#fff8a0';g.beginPath();g.arc(sx,sy,22,0,Math.PI*2);g.fill();
+  g.fillStyle='#ffee60';g.beginPath();g.arc(sx,sy,16,0,Math.PI*2);g.fill();
+  // Corona solar
+  for(let r=0;r<12;r++){
+    const a=r*Math.PI/6;
+    g.strokeStyle='rgba(255,230,80,0.35)'; g.lineWidth=1.5;
+    g.beginPath();g.moveTo(sx+Math.cos(a)*24,sy+Math.sin(a)*24);
+    g.lineTo(sx+Math.cos(a)*42,sy+Math.sin(a)*42);g.stroke();
+  }
+
+  // Nubes estratificadas
+  [[W*.1,H*.12,120,30,0.7],[W*.38,H*.08,160,38,0.65],[W*.65,H*.15,100,28,0.55]].forEach(([cx,cy,rw,rh,op])=>{
+    const cg2=g.createLinearGradient(cx-rw,cy-rh,cx+rw,cy+rh);
+    cg2.addColorStop(0,`rgba(180,210,230,${op*0.6})`);cg2.addColorStop(1,`rgba(100,150,180,${op*0.3})`);
+    g.fillStyle=cg2;g.beginPath();g.ellipse(cx,cy,rw,rh,0,0,Math.PI*2);g.fill();
+    g.fillStyle=`rgba(220,235,245,${op*0.3})`;
+    g.beginPath();g.ellipse(cx-rw*.1,cy-rh*.2,rw*.7,rh*.55,0,0,Math.PI*2);g.fill();
+  });
+
+  // Río de la Plata — ancho y marrón dorado
+  const rv=g.createLinearGradient(0,H*.44,0,H*.75);
+  rv.addColorStop(0,'rgba(255,180,60,0.3)');// reflejo sol arriba
+  rv.addColorStop(0.1,'#8a6c30');rv.addColorStop(0.5,'#6a5228');rv.addColorStop(1,'#3e3018');
+  g.fillStyle=rv; g.fillRect(0,H*.44,W,H*.3);
+
+  // Olas del río
+  g.strokeStyle='rgba(180,140,60,0.3)'; g.lineWidth=1.2;
+  for(let w=0;w<5;w++){
+    g.beginPath();
+    for(let rx=0;rx<=W;rx+=20){
+      const ry=H*(.46+w*.05)+Math.sin(rx*.04+w*1.8)*4;
+      rx===0?g.moveTo(rx,ry):g.lineTo(rx,ry);
+    }
+    g.stroke();
+  }
+  // Reflejos del sol en el río
+  const refPath=g.createLinearGradient(sx-30,H*.46,sx+30,H*.72);
+  refPath.addColorStop(0,'rgba(255,220,80,0.2)');refPath.addColorStop(1,'transparent');
+  g.fillStyle=refPath;
+  g.beginPath();g.moveTo(sx-15,H*.46);g.lineTo(sx+15,H*.46);
+  g.lineTo(sx+50,H*.74);g.lineTo(sx-50,H*.74);g.fill();
+
+  // Costa — pampa bonaerense
+  const pm=g.createLinearGradient(0,H*.7,0,H);
+  pm.addColorStop(0,'#4a5e18');pm.addColorStop(0.3,'#384810');pm.addColorStop(1,'#1e2c08');
+  g.fillStyle=pm; g.fillRect(0,H*.7,W,H*.3);
+  // Línea costera irregular
+  g.fillStyle='#405214';
+  g.beginPath();g.moveTo(0,H*.72);
+  for(let cx=0;cx<=W;cx+=30){
+    g.lineTo(cx,H*.7+Math.sin(cx*0.08)*6+Math.random()*4);
+  }
+  g.lineTo(W,H*.72);g.lineTo(W,H*.74);g.lineTo(0,H*.74);g.closePath();g.fill();
+
+  // Hierbas altas con variedad
+  for(let i=0;i<65;i++){
+    const hx=Math.random()*W, hy=H*(.71+Math.random()*.2);
+    const hh=4+Math.random()*10;
+    const hc=Math.random();
+    g.strokeStyle=hc>0.5?`rgba(80,105,30,0.8)`:`rgba(60,85,20,0.7)`;
+    g.lineWidth=0.8+Math.random()*0.8;
+    g.beginPath();g.moveTo(hx,hy);
+    g.quadraticCurveTo(hx+(Math.random()-0.5)*8,hy-hh*.5,hx+(Math.random()-0.5)*5,hy-hh);
+    g.stroke();
+  }
+  // Matas de juncos junto al agua
+  for(let j=0;j<12;j++){
+    const jx=Math.random()*W, jy=H*(.695+Math.random()*.02);
+    g.strokeStyle='rgba(50,75,20,0.6)'; g.lineWidth=1.2;
+    for(let jr=0;jr<4;jr++){
+      g.beginPath();g.moveTo(jx+jr*3,jy);g.lineTo(jx+jr*3+(Math.random()-0.5)*4,jy-12-Math.random()*8);g.stroke();
+    }
+  }
+
+  // Flota española en el horizonte con reflejo en el agua
+  for(let i=0;i<7;i++){
+    const bx=W*(.05+i*.135), by=H*.455;
+    // Reflejo
+    g.fillStyle='rgba(30,20,8,0.2)';
+    g.beginPath();g.ellipse(bx,by+10,15,5,0,0,Math.PI*2);g.fill();
+    // Casco
+    g.fillStyle='#2a1608'; g.fillRect(bx-13,by-4,26,9);
+    g.strokeStyle='#4a2810'; g.lineWidth=0.8; g.strokeRect(bx-13,by-4,26,9);
+    // Mástil
+    g.strokeStyle='#3a2010'; g.lineWidth=1.8;
+    g.beginPath();g.moveTo(bx,by-4);g.lineTo(bx,by-28);g.stroke();
+    // Vela con cruz
+    g.fillStyle='rgba(195,175,130,0.75)';
+    g.beginPath();g.moveTo(bx,by-26);g.lineTo(bx-11,by-8);g.lineTo(bx+11,by-8);g.closePath();g.fill();
+    g.strokeStyle='rgba(160,30,20,0.5)'; g.lineWidth=0.8;
+    g.beginPath();g.moveTo(bx,by-23);g.lineTo(bx,by-10);g.stroke();
+    g.beginPath();g.moveTo(bx-7,by-17);g.lineTo(bx+7,by-17);g.stroke();
+  }
+
+  // Columnas de humo (campamentos)
+  for(let i=0;i<5;i++){
+    const sx2=W*(.08+i*.2), sy2=H*.71;
+    for(let layer=3;layer>=0;layer--){
+      g.strokeStyle=`rgba(200,185,155,${0.18-layer*0.04})`; g.lineWidth=2.5-layer*0.4;
+      g.beginPath();
+      g.moveTo(sx2,sy2);
+      g.bezierCurveTo(sx2+(layer-1)*6,sy2-H*.06,sx2+(layer)*4,sy2-H*.1,sx2+(layer-1)*3,sy2-H*.16);
+      g.stroke();
+    }
+  }
+
+  // Vignette
+  const vg=g.createRadialGradient(W/2,H*.55,H*.1,W/2,H*.55,H*.72);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(2,5,1,.58)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawQuerandiesContacto(){
+  const{x:g,W,H}=getCtx();
+  // atardecer
+  const sky=g.createLinearGradient(0,0,0,H*.55);
+  sky.addColorStop(0,'#2a1005');sky.addColorStop(.4,'#7a3010');sky.addColorStop(.7,'#c05018');sky.addColorStop(1,'#d87030');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.55);
+  const sun=g.createRadialGradient(W*.78,H*.28,0,W*.78,H*.28,90);
+  sun.addColorStop(0,'rgba(255,195,40,.85)');sun.addColorStop(.4,'rgba(255,110,15,.4)');sun.addColorStop(1,'transparent');
+  g.fillStyle=sun; g.fillRect(0,0,W,H*.55);
+  // pampa
+  const pm=g.createLinearGradient(0,H*.5,0,H);
+  pm.addColorStop(0,'#4a5e1a');pm.addColorStop(1,'#1e2a08');
+  g.fillStyle=pm; g.fillRect(0,H*.5,W,H*.5);
+  // hierbas
+  g.strokeStyle='#5a7025'; g.lineWidth=1;
+  for(let i=0;i<65;i++){
+    const hx=Math.random()*W, hy=H*(.5+Math.random()*.42);
+    g.beginPath();g.moveTo(hx,hy+8);g.lineTo(hx+(Math.random()-0.5)*7,hy);g.stroke();
+  }
+  // toldos
+  const tcolors=['#7a4520','#5a3015','#6a3c22','#4e2c12'];
+  [[W*.12,H*.56],[W*.3,H*.54],[W*.52,H*.58],[W*.7,H*.55],[W*.88,H*.57]].forEach(([tx,ty],i)=>{
+    g.fillStyle=tcolors[i%tcolors.length];
+    g.beginPath();g.moveTo(tx-35,ty+36);g.lineTo(tx,ty);g.lineTo(tx+35,ty+36);g.closePath();g.fill();
+    g.strokeStyle='#2a1808'; g.lineWidth=.8; g.stroke();
+    g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(tx,ty+33,8,10,0,0,Math.PI*2);g.fill();
+  });
+  // fuego central
+  const fx=W*.44, fy=H*.66;
+  [[15,8,'rgba(255,90,15,.8)'],[9,12,'rgba(255,170,40,.9)'],[5,9,'rgba(255,235,140,.95)']].forEach(([rw,rh,col],i)=>{
+    g.fillStyle=col; g.beginPath();g.ellipse(fx,fy-i*6,rw,rh,0,0,Math.PI*2);g.fill();
+  });
+  // siluetas personas
+  g.fillStyle='#100c06';
+  [[fx-42,fy+4],[fx-22,fy-4],[fx+18,fy-2],[fx+40,fy+6],[fx-65,fy+8],[fx+62,fy+3]].forEach(([px,py])=>{
+    g.beginPath();g.ellipse(px,py-14,4,6,0,0,Math.PI*2);g.fill();
+    g.fillRect(px-3,py-9,6,12);
+  });
+  const vg=g.createRadialGradient(W/2,H*.6,H*.05,W/2,H*.6,H*.6);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(5,3,0,.55)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawQuerandiesCampamento(){
+  const{x:g,W,H}=getCtx();
+  g.fillStyle='#0e0905'; g.fillRect(0,0,W,H);
+  // cielo noche con luna
+  const sky=g.createLinearGradient(0,0,0,H*.5);
+  sky.addColorStop(0,'#06090f');sky.addColorStop(1,'#0e1828');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.5);
+  g.fillStyle='rgba(225,215,190,.55)'; g.beginPath();g.arc(W*.2,H*.1,16,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(210,220,255,.6)';
+  for(let i=0;i<40;i++){g.beginPath();g.arc(Math.random()*W,Math.random()*H*.4,.6,0,Math.PI*2);g.fill();}
+  // tierra
+  g.fillStyle='#1a1208'; g.fillRect(0,H*.5,W,H*.5);
+  // toldos nocturnos
+  [[W*.2,H*.55],[W*.5,H*.53],[W*.78,H*.56]].forEach(([tx,ty])=>{
+    g.fillStyle='#3a2010';
+    g.beginPath();g.moveTo(tx-40,ty+38);g.lineTo(tx,ty);g.lineTo(tx+40,ty+38);g.closePath();g.fill();
+    const glow=g.createRadialGradient(tx,ty+35,0,tx,ty+35,22);
+    glow.addColorStop(0,'rgba(255,140,20,.2)');glow.addColorStop(1,'transparent');
+    g.fillStyle=glow; g.fillRect(tx-22,ty+14,44,30);
+  });
+  // fuegos pequeños
+  [[W*.2,H*.68],[W*.5,H*.7],[W*.78,H*.67]].forEach(([fx,fy])=>{
+    g.fillStyle='rgba(255,120,20,.7)';g.beginPath();g.ellipse(fx,fy,8,5,0,0,Math.PI*2);g.fill();
+    g.fillStyle='rgba(255,200,80,.8)';g.beginPath();g.ellipse(fx,fy-4,4,7,0,0,Math.PI*2);g.fill();
+  });
+  // boleadoras colgadas
+  g.strokeStyle='#5a3810'; g.lineWidth=1;
+  [[W*.14,H*.6],[W*.44,H*.58]].forEach(([bx,by])=>{
+    g.beginPath();g.moveTo(bx,by);g.lineTo(bx+16,by+8);g.lineTo(bx+8,by+18);g.stroke();
+    [0,1,2].forEach(j=>{
+      const pts=[[bx,by],[bx+16,by+8],[bx+8,by+18]];
+      g.fillStyle='#2a1808'; g.beginPath();g.arc(pts[j][0],pts[j][1],3.5,0,Math.PI*2);g.fill();
+    });
+  });
+  const vg=g.createRadialGradient(W/2,H*.6,H*.05,W/2,H*.6,H*.6);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.7)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawBatalla(){
+  const{x:g,W,H}=getCtx();
+  g.fillStyle='#080404'; g.fillRect(0,0,W,H);
+  // cielo humo rojo
+  const sky=g.createLinearGradient(0,0,0,H*.55);
+  sky.addColorStop(0,'#0c0505');sky.addColorStop(.5,'#200e08');sky.addColorStop(1,'#301408');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.55);
+  // humo batches
+  [W*.15,W*.38,W*.62,W*.82].forEach(sx=>{
+    const sm=g.createRadialGradient(sx,H*.3,0,sx,H*.3,90);
+    sm.addColorStop(0,'rgba(65,45,30,.75)');sm.addColorStop(1,'transparent');
+    g.fillStyle=sm; g.fillRect(0,0,W,H*.6);
+  });
+  // fuegos de los navíos
+  [W*.1,W*.28,W*.58].forEach(fx=>{
+    const fr=g.createRadialGradient(fx,H*.38,0,fx,H*.38,55);
+    fr.addColorStop(0,'rgba(255,110,15,.9)');fr.addColorStop(.5,'rgba(180,45,8,.4)');fr.addColorStop(1,'transparent');
+    g.fillStyle=fr; g.fillRect(0,H*.15,W,H*.35);
+    g.fillStyle='rgba(255,180,30,.5)'; g.beginPath();g.arc(fx,H*.38,10,0,Math.PI*2);g.fill();
+  });
+  // tierra
+  g.fillStyle='#1e1005'; g.fillRect(0,H*.48,W,H*.52);
+  // combatientes españoles
+  g.fillStyle='#1a2035';
+  for(let i=0;i<9;i++){
+    const sx=W*(.04+i*.07),sy=H*(.6+(i%2)*.07);
+    g.beginPath();g.ellipse(sx,sy-18,4,6,0,0,Math.PI*2);g.fill();
+    g.fillRect(sx-3,sy-13,6,12);
+    g.strokeStyle='#8a7040'; g.lineWidth=1.5;
+    g.beginPath();g.moveTo(sx,sy-24);g.lineTo(sx,sy-44);g.stroke();
+  }
+  // combatientes querandíes
+  g.fillStyle='#4a2a08';
+  for(let i=0;i<12;i++){
+    const qx=W*(.52+i*.04),qy=H*(.62+(i%3)*.05);
+    g.beginPath();g.ellipse(qx,qy-16,4,6,0,0,Math.PI*2);g.fill();
+    g.fillRect(qx-3,qy-11,6,11);
+    g.strokeStyle='#6a4015'; g.lineWidth=1.5;
+    g.beginPath();g.arc(qx+10,qy-12,10,-.7*Math.PI,.7*Math.PI);g.stroke();
+  }
+  // flecha ardiendo
+  g.strokeStyle='#ff5508'; g.lineWidth=2;
+  g.beginPath();g.moveTo(W*.7,H*.3);g.lineTo(W*.32,H*.44);g.stroke();
+  const tip=g.createRadialGradient(W*.32,H*.44,0,W*.32,H*.44,12);
+  tip.addColorStop(0,'rgba(255,180,30,.9)');tip.addColorStop(1,'transparent');
+  g.fillStyle=tip; g.fillRect(W*.24,H*.38,W*.14,H*.12);
+  const vg=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.8);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(8,3,0,.75)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+function drawRetirada(){
+  const{x:g,W,H}=getCtx();
+  // aurora
+  const sky=g.createLinearGradient(0,0,0,H*.55);
+  sky.addColorStop(0,'#06080e');sky.addColorStop(.5,'#0e1828');sky.addColorStop(1,'#182840');
+  g.fillStyle=sky; g.fillRect(0,0,W,H*.55);
+  g.fillStyle='rgba(210,215,200,.45)'; g.beginPath();g.arc(W*.18,H*.1,15,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(200,215,255,.55)';
+  for(let i=0;i<28;i++){g.beginPath();g.arc(Math.random()*W,Math.random()*H*.4,.65,0,Math.PI*2);g.fill();}
+  // agua delta
+  const wt=g.createLinearGradient(0,H*.5,0,H*.75);
+  wt.addColorStop(0,'#152a40');wt.addColorStop(1,'#0a1a2a');
+  g.fillStyle=wt; g.fillRect(0,H*.5,W,H*.25);
+  // islas delta
+  [[W*.12,H*.58,75,22],[W*.42,H*.56,110,28],[W*.72,H*.6,85,20]].forEach(([ix,iy,iw,ih])=>{
+    g.fillStyle='#1e3c18';g.beginPath();g.ellipse(ix,iy,iw,ih,0,0,Math.PI*2);g.fill();
+    g.fillStyle='#142e10';
+    for(let t=0;t<4;t++){const tx=ix-iw*.5+t*iw*.35;g.beginPath();g.moveTo(tx,iy-ih);g.lineTo(tx-7,iy-ih*.1);g.lineTo(tx+7,iy-ih*.1);g.closePath();g.fill();}
+  });
+  // tierra
+  g.fillStyle='#141e0a'; g.fillRect(0,H*.75,W,H*.25);
+  // siluetas caminando
+  g.fillStyle='rgba(14,10,5,.88)';
+  [[W*.1,H*.73],[W*.22,H*.74],[W*.35,H*.72],[W*.48,H*.73],[W*.6,H*.71],[W*.72,H*.74],[W*.84,H*.72]].forEach(([px,py],i)=>{
+    g.beginPath();g.ellipse(px,py-15,4,5,0,0,Math.PI*2);g.fill();
+    g.fillRect(px-3,py-11,6,11);
+    // niños alternos
+    if(i%2===0){g.beginPath();g.ellipse(px+9,py-9,2.5,3.5,0,0,Math.PI*2);g.fill();g.fillRect(px+7,py-6,4,8);}
+  });
+  const vg=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.75);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(2,4,0,.65)');
+  g.fillStyle=vg; g.fillRect(0,0,W,H);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MOTOR DEL JUEGO
+// ═══════════════════════════════════════════════════════════════
+let typing=false;
+
+async function goTo(nodeId){
+  // Nodos especiales — antes de cualquier otra cosa
+  if(nodeId === '_minigame_barco_')     { launchMiniGame('barco');      return; }
+  if(nodeId === '_minigame_querandies_'){ launchMiniGame('querandies'); return; }
+  if(nodeId === '_stats_')              { showStats(false);             return; }
+
+  // Cancelar bloqueo si estaba atascado
+  typing=false;
+  const node=TREE[nodeId];
+  if(!node){ console.warn('Nodo no encontrado:',nodeId); return; }
+
+  // Cortinilla de transición
+  const cur=document.getElementById('curtain');
+  cur.classList.add('show');
+  await sleep(500);
+
+  G.node=nodeId;
+  if(!G.visited) G.visited = new Set();
+  G.visited.add(nodeId);
+
+  // Dibujar escena
+  const drawFn=SCENES[node.scene];
+  if(drawFn) try{ drawFn(); }catch(e){ console.warn('drawFn error',e); }
+
+  // Etiquetas
+  document.getElementById('scene-label').textContent = node.label;
+  document.getElementById('year-badge').textContent  = node.year==='HOY' ? 'Hoy' : 'Año '+node.year;
+  document.getElementById('loc-txt').textContent     = '📍 '+node.loc;
+  document.getElementById('yr-txt').textContent      = '⏳ '+(node.year==='HOY'?'Presente':node.year+' d.C.');
+
+  // Inventario
+  if(node.addItem && !G.inventory.find(i=>i.id===node.addItem)){
+    G.inventory.push({id:node.addItem,...DOCS[node.addItem]});
+    updateInvBtn();
+  }
+
+  // Limpiar pantalla
+  document.getElementById('story-box').innerHTML='';
+  document.getElementById('opts').innerHTML='';
+  document.getElementById('continue-hint').classList.remove('show');
+  cur.classList.remove('show');
+
+  // ── Mostrar párrafos uno a uno, pulsando tecla para avanzar ──
+  typing=true;
+  try{
+    for(let i=0; i<node.text.length; i++){
+      typeText(node.text[i]);           // instantáneo
+      showContinueHint(true);           // mostrar "pulsa para continuar" siempre
+      await waitForInput();             // esperar tecla/clic
+      showContinueHint(false);
+    }
+  } catch(e){ console.warn('goTo text error',e); }
+  typing=false;
+
+  // ── Game Over ──
+  if(node.gameover){
+    await sleep(400);
+    triggerGameOver(node);
+    return;
+  }
+
+  // ── Opciones ──
+  renderOpts(node.opts, nodeId);
+}
+
+// Muestra u oculta el indicador "pulsa para continuar"
+function showContinueHint(show){
+  document.getElementById('continue-hint').classList.toggle('show', show);
+  document.getElementById('story-box').scrollTop = document.getElementById('story-box').scrollHeight;
+}
+
+// Promesa que se resuelve al pulsar tecla o clic (fuera de modales)
+function waitForInput(){
+  return new Promise(resolve => {
+    let resolved = false;
+
+    function done(){
+      if(resolved) return;
+      resolved = true;
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerup', onPointer);
+      resolve();
+    }
+
+    function onKey(e){
+      const skip = ['Escape','Tab','Shift','Control','Alt','Meta','CapsLock',
+                    'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12'];
+      if(skip.includes(e.key)) return;
+      done();
+    }
+
+    function onPointer(e){
+      // Ignorar si el toque/clic fue sobre un botón de interfaz
+      const el = e.target;
+      const isUI = el.closest('#fs-overlay')    ||
+                   el.closest('#fs-btn')         ||
+                   el.closest('#gameover-screen')||
+                   el.closest('.modal')          ||
+                   el.closest('#inv-btn')        ||
+                   el.closest('.opt')            ||
+                   el.tagName === 'BUTTON'       ||
+                   el.tagName === 'INPUT';
+      if(isUI) return;
+      done();
+    }
+
+    setTimeout(()=>{
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('pointerup', onPointer);
+    }, 200);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SISTEMA DE PROGRESO Y ESTADÍSTICAS
+// ═══════════════════════════════════════════════════════════════
+
+// Todos los nodos del juego con su peso narrativo (importancia 1-3)
+const NODE_WEIGHTS = {
+  // ARCHIVO (peso 1)
+  start:1, hablar_archivero:1, vitrinas:1, pedir_acceso:1,
+  preguntar_mendoza:1, consultar_indice:1, preguntar_auxiliar:1,
+  sala_patronato:1, archivero_vio:1, schmidl_entrada:1, ir_cajon7:2,
+  // BARCO (peso 2)
+  transicion_barco:2, barco_condiciones:1, marinero_diario:2,
+  marinero_destino:1, marinero_indios:2, marinero_mendoza:1,
+  bodega:1, soldados_bodega:1, schmidl_barco:2, schmidl_indios:2,
+  mendoza_camara:2, mendoza_osorio:2, mendoza_esperanza:2,
+  // RÍO DE LA PLATA (peso 3 — el núcleo histórico)
+  llegada_rio:3, desembarco:2, terreno:1,
+  primer_contacto:3, vida_querandies:3, comunicacion_cacique:3,
+  dias_convivencia:3, ultimo_momento:3,
+  orden_mendoza:3, espera_campamento:2,
+  batalla_inicio:3, muerte_diego:3, querandies_batalla:3,
+  batalla_aftermath:3,
+  retirada_norte:3, epilogo_querandies:3,
+  fin_mendoza:2,
+  // FINAL
+  regreso_presente:3, leer_schmidl_final:2, leer_diario_final:2,
+};
+
+// Nodos que son finales "buenos" (historia completa)
+const ENDING_NODES = new Set([
+  'regreso_presente','epilogo_querandies','fin_mendoza',
+  'leer_schmidl_final','leer_diario_final'
+]);
+
+// Categorías para las barras de progreso
+const CATEGORIES = [
+  { id:'archivo',   label:'EL ARCHIVO',     nodes:['start','hablar_archivero','vitrinas','pedir_acceso','preguntar_mendoza','consultar_indice','preguntar_auxiliar','sala_patronato','archivero_vio','schmidl_entrada','ir_cajon7'] },
+  { id:'barco',     label:'EL ATLÁNTICO',   nodes:['transicion_barco','barco_condiciones','marinero_diario','marinero_destino','marinero_indios','marinero_mendoza','bodega','soldados_bodega','schmidl_barco','schmidl_indios','mendoza_camara','mendoza_osorio','mendoza_esperanza'] },
+  { id:'rio',       label:'EL NUEVO MUNDO', nodes:['llegada_rio','desembarco','terreno','primer_contacto','vida_querandies','comunicacion_cacique','dias_convivencia','ultimo_momento','orden_mendoza','espera_campamento'] },
+  { id:'batalla',   label:'LA BATALLA',     nodes:['batalla_inicio','muerte_diego','querandies_batalla','batalla_aftermath'] },
+  { id:'final',     label:'EL DESENLACE',   nodes:['retirada_norte','epilogo_querandies','fin_mendoza','regreso_presente','leer_schmidl_final','leer_diario_final'] },
+];
+
+// Conjunto de nodos visitados en esta sesión
+if(!G.visited) G.visited = new Set();
+
+// Calcular porcentaje total ponderado
+function calcProgress(){
+  const total = Object.values(NODE_WEIGHTS).reduce((s,w)=>s+w, 0);
+  let visited = 0;
+  for(const [node, weight] of Object.entries(NODE_WEIGHTS)){
+    if(G.visited.has(node)) visited += weight;
+  }
+  return Math.round((visited / total) * 100);
+}
+
+// Calcular progreso por categoría
+function calcCategoryProgress(nodes){
+  const total = nodes.reduce((s,n)=> s + (NODE_WEIGHTS[n]||1), 0);
+  const vis   = nodes.filter(n=>G.visited.has(n)).reduce((s,n)=>s+(NODE_WEIGHTS[n]||1),0);
+  return Math.round((vis/total)*100);
+}
+
+// Mensaje narrativo según porcentaje
+function getProgressMsg(pct, isDead){
+  if(isDead){
+    if(pct < 10) return 'El archivo apenas te conocía. Hay siglos de historia esperando en el cajón 7.';
+    if(pct < 25) return 'Llegaste al barco. El Atlántico es enorme y tiene poca paciencia con los imprudentes.';
+    if(pct < 50) return 'Viste el océano, oliste la madera mojada. Pero el Río de la Plata sigue siendo un nombre en un mapa.';
+    if(pct < 70) return 'Llegaste a América. Viste a los querandíes. Pero la historia no ha terminado de contarse.';
+    return 'Estuviste cerca del final. Muy cerca. La pampa guarda lo que el tiempo no pudo borrar.';
+  } else {
+    if(pct < 30) return 'Has visto el comienzo. El legajo tiene más páginas de las que imaginas.';
+    if(pct < 50) return 'Buen comienzo. Pero el diario del marinero contiene aún muchos secretos.';
+    if(pct < 70) return 'Ya conoces el barco y el río. Queda lo más importante: entender a quienes ya estaban allí.';
+    if(pct < 85) return 'Lo has visto casi todo. Falta la última parte: la que nadie quiere recordar y todos deberían saber.';
+    return 'Has completado la expedición. Eres de los pocos que conocen la historia real del primer Buenos Aires.';
+  }
+}
+
+// Mostrar pantalla de estadísticas
+// ── Escena visual de victoria ─────────────────────────────────
+function drawVictoryScene(){
+  const{x:g,W,H}=getCtx();
+  const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#0a0805');bg.addColorStop(0.5,'#16100a');bg.addColorStop(1,'#221808');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  // Luz dorada desde el centro
+  const glow=g.createRadialGradient(W/2,H*0.4,0,W/2,H*0.4,W*0.5);
+  glow.addColorStop(0,'rgba(255,200,80,0.18)');glow.addColorStop(1,'transparent');
+  g.fillStyle=glow;g.fillRect(0,0,W,H);
+  // Texto del legajo en pergamino
+  g.fillStyle='#c8a858';
+  g.beginPath();g.roundRect(W*0.2,H*0.22,W*0.6,H*0.5,8);g.fill();
+  g.fillStyle='rgba(180,140,50,0.3)';
+  g.beginPath();g.roundRect(W*0.22,H*0.24,W*0.56,H*0.46,6);g.fill();
+  g.strokeStyle='#8a6020';g.lineWidth=1.5;
+  g.strokeRect(W*0.2,H*0.22,W*0.6,H*0.5);
+  // Líneas de texto
+  g.strokeStyle='rgba(80,50,10,0.3)';g.lineWidth=0.8;
+  for(let i=0;i<8;i++){
+    g.beginPath();g.moveTo(W*0.27,H*0.31+i*H*0.05);g.lineTo(W*0.73,H*0.31+i*H*0.05);g.stroke();
+  }
+  // Sello
+  g.fillStyle='rgba(150,30,20,0.7)';
+  g.beginPath();g.arc(W*0.65,H*0.62,22,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(200,60,40,0.5)';
+  g.beginPath();g.arc(W*0.65,H*0.62,16,0,Math.PI*2);g.fill();
+  // Vignette
+  const vg=g.createRadialGradient(W/2,H/2,H*0.15,W/2,H/2,H*0.75);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(5,3,0,0.7)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+  document.getElementById('scene-label').textContent='Archivo General de Indias — El Legajo';
+}
+
+// ── Escena visual de derrota ───────────────────────────────────
+function drawDeathScene(){
+  const{x:g,W,H}=getCtx();
+  g.fillStyle='#080404';g.fillRect(0,0,W,H);
+  // Tinte rojo difuso
+  const red=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.6);
+  red.addColorStop(0,'rgba(80,10,5,0.6)');red.addColorStop(1,'transparent');
+  g.fillStyle=red;g.fillRect(0,0,W,H);
+  // Vignette oscuro total
+  const vg=g.createRadialGradient(W/2,H/2,H*0.1,W/2,H/2,H*0.8);
+  vg.addColorStop(0,'rgba(30,5,0,0.3)');vg.addColorStop(1,'rgba(0,0,0,0.92)');
+  g.fillStyle=vg;g.fillRect(0,0,W,H);
+}
+
+function showStats(isDead, retryNodeId, retryLabel){
+  // Dibujar imagen final en la escena antes de abrir stats
+  try{
+    if(!isDead){ drawVictoryScene(); }
+    else { drawDeathScene(); }
+  }catch(e){}
+  const pct = calcProgress();
+  const isDead_ = isDead;
+
+  // Título
+  document.getElementById('stats-title').textContent = isDead ? 'FIN DEL VIAJE' : 'EXPEDICIÓN CONCLUIDA';
+  document.getElementById('stats-sub').textContent   = isDead ? 'La historia continúa sin ti' : 'Archivo General de Indias · Sevilla';
+
+  // Anillo de progreso
+  const ring = document.getElementById('ring-fill');
+  const num  = document.getElementById('ring-num');
+  const circumference = 2 * Math.PI * 70; // r=70 → 439.82
+  ring.classList.toggle('dead', isDead);
+  num.classList.toggle('dead', isDead);
+  num.textContent = pct + '%';
+  // Animar después de render
+  setTimeout(()=>{
+    ring.style.strokeDashoffset = circumference * (1 - pct/100);
+  }, 100);
+
+  // Barras por categoría
+  const catsEl = document.getElementById('stats-cats');
+  catsEl.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const cpct = calcCategoryProgress(cat.nodes);
+    const div = document.createElement('div');
+    div.className = 'stat-cat';
+    div.innerHTML = `
+      <span class="cat-label">${cat.label}</span>
+      <div class="cat-bar-wrap"><div class="cat-bar${isDead?' dead':''}" id="bar-${cat.id}" style="width:0%"></div></div>
+      <span class="cat-pct">${cpct}%</span>`;
+    catsEl.appendChild(div);
+    setTimeout(()=>{
+      document.getElementById('bar-'+cat.id).style.width = cpct+'%';
+    }, 200);
+  });
+
+  // Nodos visitados
+  const totalNodes = Object.keys(NODE_WEIGHTS).length;
+  const visitedNodes = Object.keys(NODE_WEIGHTS).filter(n=>G.visited.has(n)).length;
+  document.getElementById('stats-visited').textContent =
+    `${visitedNodes} de ${totalNodes} escenas exploradas`;
+
+  // Mensaje
+  document.getElementById('stats-msg').textContent = getProgressMsg(pct, isDead);
+
+  // Botón retry
+  const btn = document.getElementById('stats-retry-btn');
+  if(isDead){
+    btn.textContent = 'INTENTAR DE NUEVO';
+    btn.onclick = ()=> retryFromStats(retryNodeId);
+  } else {
+    btn.textContent = 'SEGUIR EXPLORANDO';
+    btn.onclick = ()=> retryFromStats('start');
+  }
+
+  document.getElementById('stats-screen').classList.add('show');
+}
+
+function retryFromStats(nodeId){
+  document.getElementById('stats-screen').classList.remove('show');
+  setTimeout(()=> goTo(nodeId || 'start'), 300);
+}
+
+function restartFromStats(){
+  G.visited = new Set();
+  G.inventory = [];
+  G.flags = {};
+  updateInvBtn();
+  document.getElementById('stats-screen').classList.remove('show');
+  setTimeout(()=> goTo('start'), 300);
+}
+
+// ── GAME OVER ENGINE ──────────────────────────────────────────
+let _gameoverRetryNode = 'start';
+
+async function triggerGameOver(node){
+  _gameoverRetryNode = node.gameoverRetry || 'start';
+  const screen = document.getElementById('gameover-screen');
+  document.getElementById('go-icon').textContent = node.gameoverIcon || '💀';
+  document.getElementById('go-title').textContent = node.gameoverTitle || 'FIN DEL VIAJE';
+  document.getElementById('go-text').textContent = node.gameoverText || '';
+
+  // Aplicar tinte rojo a la escena
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+  let alpha = 0;
+  const redOverlay = setInterval(()=>{
+    ctx.fillStyle = `rgba(80,0,0,${alpha})`;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    alpha += 0.04;
+    if(alpha >= 0.6) clearInterval(redOverlay);
+  }, 40);
+
+  screen.classList.add('show');
+  await sleep(100);
+  screen.classList.add('dark');
+}
+
+function retryFromGameover(){
+  const screen = document.getElementById('gameover-screen');
+  screen.classList.remove('dark');
+  setTimeout(()=>{ screen.classList.remove('show'); goTo(_gameoverRetryNode); }, 400);
+}
+
+function restartGame(){
+  const screen = document.getElementById('gameover-screen');
+  screen.classList.remove('dark');
+  G.inventory = [];
+  G.flags = {};
+  updateInvBtn();
+  setTimeout(()=>{ screen.classList.remove('show'); goTo('start'); }, 400);
+}
+
+function renderOpts(opts, currentNodeId){
+  const panel=document.getElementById('opts');
+  panel.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=o.txt;
+    btn.onclick=()=>{
+      if(o.doc){ showDoc(o.doc); return; }
+      goTo(o.go);
+    };
+    panel.appendChild(btn);
+  });
+}
+
+async function typeText(html){
+  const box=document.getElementById('story-box');
+  const p=document.createElement('p');
+  p.className='s-para';
+  p.innerHTML=html;
+  p.classList.add('show');
+  box.appendChild(p);
+  box.scrollTop=box.scrollHeight;
+}
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ═══════════════════════════════════════════════════════════════
+//  INVENTARIO
+// ═══════════════════════════════════════════════════════════════
+function updateInvBtn(){
+  document.getElementById('inv-btn').textContent=`📜 INVENTARIO (${G.inventory.length})`;
+}
+
+function openModal(id){
+  if(id==='modal-inv') renderInvList();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+function renderInvList(){
+  const list=document.getElementById('inv-list');
+  if(G.inventory.length===0){list.innerHTML='<div class="inv-empty">Aún no has recogido nada.</div>';return;}
+  list.innerHTML='';
+  G.inventory.forEach(item=>{
+    const d=document.createElement('div');
+    d.className='inv-item';
+    d.innerHTML=`<b>${item.seal||'📜'} ${item.title.split('\n')[0]}</b><span>${item.title.split('\n')[1]||''}</span>`;
+    d.onclick=()=>{ closeModal('modal-inv'); showDoc(item.id); };
+    list.appendChild(d);
+  });
+}
+
+function showDoc(docId){
+  const doc=DOCS[docId];
+  if(!doc) return;
+  document.getElementById('doc-seal').textContent=doc.seal||'📜';
+  document.getElementById('doc-title').innerHTML=doc.title.replace(/\n/g,'<br>');
+  document.getElementById('doc-body').innerHTML=doc.body;
+  openModal('modal-doc');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  INICIO
+// ═══════════════════════════════════════════════════════════════
+function boot(){
+  document.getElementById('screen-title').classList.add('off');
+  document.getElementById('game').style.display='flex';
+  window.addEventListener('resize',()=>{ const fn=SCENES[TREE[G.node]?.scene]; if(fn) fn(); });
+  startMusic();
+  goTo('start');
+}
+
+// close modals clicking outside
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  MÚSICA — Estilo "La Misión" (Ennio Morricone)
+//  Orquesta procedural: oboe, cuerdas, arpa, percusión suave
+// ═══════════════════════════════════════════════════════════════
+let AC = null;
+let masterVol = null;
+let musicPlaying = false;
+let musicNodes = [];
+let musicLoop = null;
+let beatClock = 0;
+
+// Escala de Sol menor (estilo La Misión: modal, solemne)
+// Gabriel's Oboe usa Re menor — usamos notas similares
+const SCALE = {
+  // Frecuencias en Hz — escala de Re menor natural
+  D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, Bb3:233.08, C4:261.63,
+  D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, Bb4:466.16, C5:523.25,
+  D5:587.33, E5:659.25, F5:698.46, G5:783.99
+};
+
+// Melodía principal inspirada en Gabriel's Oboe (Re menor, tiempo lento)
+// Cada entrada: [nota, duración en beats, volumen relativo]
+const MELODY = [
+  // Frase 1 — ascendente, solemne
+  ['D4',2,.9],['F4',1,.8],['G4',1,.85],['A4',2,.9],['G4',1,.75],['F4',1,.7],
+  ['E4',3,.85],['D4',1,.6],
+  // Frase 2 — más alta, esperanzadora
+  ['F4',2,.85],['A4',1,.9],['Bb4',1,.95],['C5',2,1.0],['Bb4',1,.85],['A4',1,.8],
+  ['G4',3,.9],['F4',1,.65],
+  // Frase 3 — descenso melancólico
+  ['A4',2,.9],['G4',1,.8],['F4',1,.75],['E4',2,.85],['D4',1,.7],['C4',1,.65],
+  ['D4',4,.8],
+  // Frase 4 — cierre
+  ['G4',2,.85],['F4',1,.8],['E4',1,.75],['D4',2,.9],['E4',1,.8],['F4',1,.75],
+  ['G4',2,.85],['A4',2,.9],
+  ['D4',4,.7],
+];
+
+// Notas de bajo (pizzicato de cello/contrabajo)
+const BASS = [
+  ['D3',4],['A3',4],['Bb3',4],['F3',4],
+  ['D3',4],['G3',4],['A3',4],['E3',4],
+  ['D3',8],['G3',4],['A3',4],
+  ['D3',4],['F3',4],['G3',4],['A3',4],
+];
+
+// Acordes de cuerdas (pad)
+const CHORDS = [
+  [['D3','F3','A3'],  8],
+  [['Bb3','D4','F4'], 8],
+  [['D3','F3','A3'],  8],
+  [['G3','Bb3','D4'], 4],
+  [['A3','C4','E4'],  4],
+];
+
+function initAC(){
+  if(AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  masterVol = AC.createGain();
+  masterVol.gain.value = 0;
+  // Compresor dinámico — evita saturación cuando suenan varias voces a la vez
+  const comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -22;   // empieza a comprimir a -22dB
+  comp.knee.value       = 8;    // curva suave
+  comp.ratio.value      = 5;    // ratio 5:1
+  comp.attack.value     = 0.04;
+  comp.release.value    = 0.28;
+  masterVol.connect(comp);
+  comp.connect(AC.destination);
+}
+
+// Reverb convolucionado artesanal
+function makeReverb(secs, decay){
+  const conv = AC.createConvolver();
+  const sr = AC.sampleRate;
+  const len = sr * secs;
+  const buf = AC.createBuffer(2, len, sr);
+  for(let c=0;c<2;c++){
+    const d = buf.getChannelData(c);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, decay);
+  }
+  conv.buffer = buf;
+  return conv;
+}
+
+// Oscilador con envolvente ADSR y vibrato
+function playInstrument(freq, startT, durBeats, bpm, volScale, type, vibRate, vibDepth, reverbNode){
+  const dur = (durBeats * 60 / bpm);
+  const osc = AC.createOscillator();
+  const env = AC.createGain();
+
+  osc.type = type;
+  osc.frequency.value = freq;
+
+  // Vibrato
+  if(vibRate > 0){
+    const lfo = AC.createOscillator();
+    const lfoG = AC.createGain();
+    lfo.frequency.value = vibRate;
+    lfoG.gain.value = freq * vibDepth;
+    lfo.connect(lfoG);
+    lfoG.connect(osc.frequency);
+    lfo.start(startT);
+    lfo.stop(startT + dur + 0.1);
+    musicNodes.push(lfo);
+  }
+
+  // ADSR
+  const att = Math.min(0.08, dur*0.1);
+  const rel = Math.min(0.4, dur*0.3);
+  env.gain.setValueAtTime(0, startT);
+  env.gain.linearRampToValueAtTime(volScale, startT + att);
+  env.gain.setValueAtTime(volScale, startT + dur - rel);
+  env.gain.exponentialRampToValueAtTime(0.0001, startT + dur);
+
+  // Señal seca + reverb
+  const dry = AC.createGain(); dry.gain.value = 0.7;
+  const wet = AC.createGain(); wet.gain.value = 0.3;
+
+  osc.connect(env);
+  env.connect(dry); dry.connect(masterVol);
+  if(reverbNode){ env.connect(reverbNode); reverbNode.connect(wet); wet.connect(masterVol); }
+
+  osc.start(startT);
+  osc.stop(startT + dur + 0.05);
+  musicNodes.push(osc);
+}
+
+// Pizzicato (arpa / pizz cello) — ataque rápido, decae rápido
+function playPizz(freq, startT, volScale, reverbNode){
+  const osc = AC.createOscillator();
+  const env = AC.createGain();
+  osc.type = 'triangle';
+  osc.frequency.value = freq;
+  env.gain.setValueAtTime(0, startT);
+  env.gain.linearRampToValueAtTime(volScale, startT + 0.01);
+  env.gain.exponentialRampToValueAtTime(0.0001, startT + 1.2);
+  const dry = AC.createGain(); dry.gain.value = 0.72;
+  const wet = AC.createGain(); wet.gain.value = 0.28;
+  osc.connect(env);
+  env.connect(dry); dry.connect(masterVol);
+  if(reverbNode){ env.connect(reverbNode); reverbNode.connect(wet); wet.connect(masterVol); }
+  osc.start(startT); osc.stop(startT + 1.3);
+  musicNodes.push(osc);
+}
+
+// Percusión suave (tambor de misión)
+function playDrum(startT, volScale){
+  const buf = AC.createBuffer(1, AC.sampleRate * 0.25, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/d.length, 3);
+  const src = AC.createBufferSource();
+  src.buffer = buf;
+  const flt = AC.createBiquadFilter();
+  flt.type='bandpass'; flt.frequency.value=120; flt.Q.value=1.2;
+  const env = AC.createGain();
+  env.gain.setValueAtTime(volScale, startT);
+  env.gain.exponentialRampToValueAtTime(0.0001, startT+0.28);
+  src.connect(flt); flt.connect(env); env.connect(masterVol);
+  src.start(startT); src.stop(startT+0.3);
+  musicNodes.push(src);
+}
+
+function stopMusicNodes(){
+  clearTimeout(musicLoop);
+  musicNodes.forEach(n=>{ try{ n.stop(AC.currentTime+0.05); }catch(e){} });
+  musicNodes = [];
+}
+
+function scheduleMission(){
+  const BPM = 46; // Lento y solemne como La Misión
+  const beat = 60 / BPM;
+  const now = AC.currentTime;
+  let t = now + 0.1;
+
+  // Crear reverb una vez por loop
+  const rev = makeReverb(3.5, 2.2);
+
+  // ── CUERDAS (pad suave de fondo) ──
+  let ct = t;
+  for(const [notes, dur] of CHORDS){
+    for(const n of notes){
+      const freq = SCALE[n];
+      if(!freq) continue;
+      playInstrument(freq, ct, dur, BPM, 0.025, 'sine', 0, 0, rev);
+    }
+    ct += dur * beat;
+  }
+
+  // ── MELODÍA PRINCIPAL (oboe — sine con vibrato) ──
+  let mt = t + beat * 0.5; // entrar medio tiempo después
+  for(const [note, dur, vol] of MELODY){
+    const freq = SCALE[note];
+    if(!freq){ mt += dur * beat; continue; }
+    playInstrument(freq, mt, dur, BPM, vol * 0.10, 'sine', 5.5, 0.007, rev);
+    // Armónico de flauta una octava arriba, muy suave
+    playInstrument(freq * 2, mt, dur, BPM, vol * 0.018, 'sine', 5.0, 0.005, rev);
+    mt += dur * beat;
+  }
+
+  // ── BAJO PIZZICATO (cello) ──
+  let bt = t;
+  for(const [note, dur] of BASS){
+    const freq = SCALE[note];
+    if(freq) playPizz(freq, bt, 0.07, rev);
+    bt += dur * beat;
+  }
+
+  // ── ARPA (arpegios suaves cada 4 beats) ──
+  const arpChords = [
+    ['D3','F3','A3','D4'],
+    ['Bb3','D4','F4','Bb4'],
+    ['G3','Bb3','D4','G4'],
+    ['A3','C4','E4','A4'],
+  ];
+  let at = t + beat * 2;
+  for(const chord of arpChords){
+    chord.forEach((n, i) => {
+      const freq = SCALE[n];
+      if(freq) playPizz(freq, at + i * beat * 0.22, 0.045, rev);
+    });
+    at += 8 * beat;
+  }
+
+  // ── PERCUSIÓN suave cada 2 beats ──
+  let pt = t;
+  const totalBeats = 32;
+  for(let b=0; b<totalBeats; b++){
+    if(b % 2 === 0) playDrum(pt, b % 8 === 0 ? 0.055 : 0.03);
+    pt += beat;
+  }
+
+  // Calcular duración total del loop (melodía es lo más largo)
+  const melodyBeats = MELODY.reduce((s,[,d])=>s+d, 0);
+  const loopDur = (melodyBeats + 2) * beat * 1000;
+
+  if(musicPlaying){
+    musicLoop = setTimeout(()=>{
+      stopMusicNodes();
+      if(musicPlaying) scheduleMission();
+    }, loopDur);
+  }
+}
+
+function startMusic(){
+  initAC();
+  AC.resume().then(()=>{
+    if(musicPlaying) return;
+    musicPlaying = true;
+    masterVol.gain.setTargetAtTime(0.18, AC.currentTime, 1.2);
+    scheduleMission();
+    const btn = document.getElementById('music-btn');
+    if(btn){ btn.textContent='♪ MÚSICA: ON'; btn.style.opacity='1'; btn.style.borderColor='var(--gold)'; }
+  });
+}
+
+function toggleMusic(){
+  if(!AC){ startMusic(); return; }
+  AC.resume().then(()=>{
+    musicPlaying = !musicPlaying;
+    const btn = document.getElementById('music-btn');
+    if(musicPlaying){
+      masterVol.gain.setTargetAtTime(0.18, AC.currentTime, 0.8);
+      scheduleMission();
+      btn.textContent='♪ MÚSICA: ON'; btn.style.opacity='1'; btn.style.borderColor='var(--gold)';
+    } else {
+      stopMusicNodes();
+      masterVol.gain.setTargetAtTime(0, AC.currentTime, 0.8);
+      btn.textContent='♪ MÚSICA: OFF'; btn.style.opacity='0.6'; btn.style.borderColor='rgba(184,134,11,0.4)';
+    }
+  });
+}
+
+
+
+
+// ═══════════════════════════════════════════════════════════════
+//  MOTOR DE MINIJUEGOS
+// ═══════════════════════════════════════════════════════════════
+let MG = null;
+
+const MG_CONFIG = {
+  barco: {
+    title:'LIMPIA LA BODEGA',
+    sub:'Recoge la basura antes de que las ratas te acorralen',
+    phases:[
+      {items:10,time:32,enemies:2,label:'Cubierta de proa'},
+      {items:14,time:29,enemies:3,label:'Bodega principal'},
+      {items:18,time:26,enemies:4,label:'Sentina del barco'},
+      {items:22,time:23,enemies:5,label:'Cámara del capitán'},
+    ],
+    itemEmoji:'🗑️',enemyType:'rat',enemySpeed:1.9,
+    bgColor:'#0d0908',wallColor:'#3a2210',floorColor:'#1a1005',floorColor2:'#150e04',
+    winNode:'barco_condiciones',loseNode:'barco_caer_mar',
+    winIcon:'⚓',winTitle:'¡BODEGA LIMPIA!',
+    winMsg:'El contramaestre gruñe pero asiente. Te has ganado el derecho a seguir a bordo.',
+    loseIcon:'🌊',loseTitle:'¡ATRAPADO!',
+    loseMsg:'Las ratas te acorralaron. El contramaestre aprovechó para tirarte por la borda.',
+  },
+  querandies:{
+    title:'RECOGE LA COMIDA',
+    sub:'Llena la cesta antes de que los soldados te atrapen',
+    phases:[
+      {items:8, time:38,enemies:1,label:'Fase 1 — Orillas del río',   foods:['🐟','🐟','🥩','🫐','🌿','🍓','🐟','🫐']},
+      {items:11,time:34,enemies:2,label:'Fase 2 — Pampa interior',    foods:['🥩','🥩','🐟','🫐','🍓','🌿','🥩','🐟','🫐','🍓','🌿']},
+      {items:14,time:30,enemies:2,label:'Fase 3 — Bosque ribereño',   foods:['🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟']},
+      {items:17,time:26,enemies:3,label:'Fase 4 — Cañadas del norte', foods:['🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓']},
+      {items:20,time:23,enemies:4,label:'Fase 5 — La gran recogida',  foods:['🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿','🐟','🥩','🍓','🫐','🌿']},
+    ],
+    itemEmoji:'🥩',enemyType:'soldier',enemySpeed:1.5,
+    bgColor:'#0c0e06',wallColor:'#2a4012',floorColor:'#141e08',floorColor2:'#0e1605',
+    winNode:'dias_convivencia',loseNode:'querandies_no_colaborar',
+    winIcon:'🌿',winTitle:'¡COMIDA RECOGIDA!',
+    winMsg:'Los querandíes asienten. Los españoles comen. La paz dura un poco más.',
+    loseIcon:'⚔️',loseTitle:'¡CAPTURADO!',
+    loseMsg:'Un soldado español te alcanzó. No tardaron en encontrar un árbol cercano.',
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  DIBUJO DE PERSONAJES
+// ═══════════════════════════════════════════════════════════════
+
+function drawHuman(g,x,y,dir,S,frame){
+  const t=S,sw=Math.sin(frame*0.18)*t*0.1,as=Math.sin(frame*0.18)*t*0.08;
+  g.fillStyle='rgba(0,0,0,0.22)';
+  g.beginPath();g.ellipse(x,y+t*0.46,t*0.24,t*0.07,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#5a3a80';
+  g.beginPath();g.roundRect(x-t*0.14,y+t*0.12,t*0.13,t*0.28+sw,3);g.fill();
+  g.beginPath();g.roundRect(x+t*0.01,y+t*0.12,t*0.13,t*0.28-sw,3);g.fill();
+  g.fillStyle='#2a1808';
+  g.beginPath();g.ellipse(x-t*0.09,y+t*0.42+sw,t*0.09,t*0.05,dir==='left'?-0.3:0,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(x+t*0.09,y+t*0.42-sw,t*0.09,t*0.05,dir==='right'?0.3:0,0,Math.PI*2);g.fill();
+  g.fillStyle='#e8c060';
+  g.beginPath();g.roundRect(x-t*0.18,y-t*0.12,t*0.36,t*0.27,4);g.fill();
+  g.strokeStyle='rgba(0,0,0,0.12)';g.lineWidth=0.8;
+  g.beginPath();g.moveTo(x,y-t*0.12);g.lineTo(x,y+t*0.14);g.stroke();
+  g.fillStyle='#e8c060';
+  if(dir==='right'){
+    g.beginPath();g.roundRect(x+t*0.18,y-t*0.1,t*0.13,t*0.22,3);g.fill();
+    g.beginPath();g.roundRect(x-t*0.3,y-t*0.1+as,t*0.13,t*0.2,3);g.fill();
+  } else if(dir==='left'){
+    g.beginPath();g.roundRect(x-t*0.3,y-t*0.1,t*0.13,t*0.22,3);g.fill();
+    g.beginPath();g.roundRect(x+t*0.17,y-t*0.1+as,t*0.13,t*0.2,3);g.fill();
+  } else {
+    g.beginPath();g.roundRect(x-t*0.32,y-t*0.1+as,t*0.14,t*0.22,3);g.fill();
+    g.beginPath();g.roundRect(x+t*0.18,y-t*0.1-as,t*0.14,t*0.22,3);g.fill();
+  }
+  g.fillStyle='#f8d898';
+  if(dir==='right'){g.beginPath();g.arc(x+t*0.27,y+t*0.12,t*0.07,0,Math.PI*2);g.fill();g.beginPath();g.arc(x-t*0.24,y+t*0.1+as,t*0.07,0,Math.PI*2);g.fill();}
+  else if(dir==='left'){g.beginPath();g.arc(x-t*0.27,y+t*0.12,t*0.07,0,Math.PI*2);g.fill();g.beginPath();g.arc(x+t*0.24,y+t*0.1+as,t*0.07,0,Math.PI*2);g.fill();}
+  else{g.beginPath();g.arc(x-t*0.26,y+t*0.12+as,t*0.07,0,Math.PI*2);g.fill();g.beginPath();g.arc(x+t*0.26,y+t*0.12-as,t*0.07,0,Math.PI*2);g.fill();}
+  g.fillStyle='#f8d898';g.beginPath();g.roundRect(x-t*0.07,y-t*0.18,t*0.14,t*0.08,3);g.fill();
+  g.fillStyle='#f8d898';g.beginPath();g.arc(x,y-t*0.32,t*0.22,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(180,120,40,0.35)';g.lineWidth=1;g.beginPath();g.arc(x,y-t*0.32,t*0.22,0,Math.PI*2);g.stroke();
+  g.fillStyle='#5a3010';g.beginPath();g.arc(x,y-t*0.48,t*0.2,Math.PI,0);g.fill();g.fillRect(x-t*0.2,y-t*0.48,t*0.4,t*0.1);
+  g.fillStyle='#1a1008';
+  if(dir==='right'){g.beginPath();g.arc(x+t*0.1,y-t*0.34,t*0.03,0,Math.PI*2);g.fill();g.beginPath();g.arc(x+t*0.04,y-t*0.34,t*0.025,0,Math.PI*2);g.fill();}
+  else if(dir==='left'){g.beginPath();g.arc(x-t*0.1,y-t*0.34,t*0.03,0,Math.PI*2);g.fill();g.beginPath();g.arc(x-t*0.04,y-t*0.34,t*0.025,0,Math.PI*2);g.fill();}
+  else if(dir==='down'){g.beginPath();g.arc(x-t*0.08,y-t*0.33,t*0.03,0,Math.PI*2);g.fill();g.beginPath();g.arc(x+t*0.08,y-t*0.33,t*0.03,0,Math.PI*2);g.fill();g.strokeStyle='#c07050';g.lineWidth=1.2;g.beginPath();g.arc(x,y-t*0.24,t*0.06,0.15,Math.PI-0.15);g.stroke();}
+}
+
+// ── RATA con 4 direcciones ─────────────────────────────────────
+function drawRat(g,x,y,S,frame,dir){
+  const t=S, bob=Math.sin(frame*0.28)*t*0.04, ls=Math.sin(frame*0.32)*t*0.07;
+  const fv=(dir==='up'||dir==='down');
+  g.save(); g.translate(x,y);
+  if(dir==='left') g.scale(-1,1);
+  if(dir==='up') g.scale(1,-1);
+
+  // Sombra
+  g.fillStyle='rgba(0,0,0,0.18)';
+  g.beginPath();g.ellipse(0,t*0.2+bob,t*0.24,t*0.06,0,0,Math.PI*2);g.fill();
+
+  // Cola
+  g.strokeStyle='#4a3028';g.lineWidth=1.8;
+  g.beginPath();g.moveTo(-t*0.2,t*0.05+bob);g.quadraticCurveTo(-t*0.4,t*0.18+bob,-t*0.34,t*0.34+bob);g.stroke();
+
+  // Cuerpo
+  const bg=g.createLinearGradient(-t*0.26,-t*0.04,t*0.26,t*0.18);
+  bg.addColorStop(0,'#8a7060');bg.addColorStop(0.5,'#7a6050');bg.addColorStop(1,'#5a4538');
+  g.fillStyle=bg;g.beginPath();g.ellipse(0,t*0.06+bob,t*0.25,t*0.15,fv?0.05:0.15,0,Math.PI*2);g.fill();
+
+  // Patas animadas
+  g.strokeStyle='#5a4530';g.lineWidth=1.4;
+  [[t*0.08,t*0.12,ls],[t*0.16,t*0.1,-ls],[-t*0.06,t*0.14,ls],[-t*0.14,t*0.12,-ls]].forEach(([px,py,l])=>{
+    g.beginPath();g.moveTo(px,py+bob);g.lineTo(px+(fv?l:px*0.3),py+t*0.1+bob+Math.abs(l));g.stroke();
+  });
+
+  // Cabeza
+  const hx=fv?0:t*0.2, hy=fv?(dir==='up'?-t*0.2:t*0.2):-t*0.04+bob;
+  g.fillStyle='#906868';g.beginPath();g.ellipse(hx,hy,t*0.15,t*0.115,fv?0:0.1,0,Math.PI*2);g.fill();
+  g.fillStyle='#b08070';g.beginPath();g.ellipse(hx+(fv?0:t*0.13),hy+(fv?t*0.09:0),t*0.07,t*0.05,fv?0:0.2,0,Math.PI*2);g.fill();
+
+  // Orejas
+  [[-t*0.04,t*0.06],[t*0.05,t*0.07]].forEach(([ex,ew],i)=>{
+    g.fillStyle='#d0a090';g.beginPath();g.arc(hx+ex,hy-t*0.1,t*0.065-i*0.01*t,0,Math.PI*2);g.fill();
+    g.fillStyle='#f0c0b0';g.beginPath();g.arc(hx+ex,hy-t*0.1,t*0.04-i*0.005*t,0,Math.PI*2);g.fill();
+  });
+
+  // Ojo rojo
+  const ex2=hx+(fv?t*0.04:t*0.1), ey2=hy-t*0.02;
+  g.fillStyle='#cc1a0a';g.beginPath();g.arc(ex2,ey2,t*0.033,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,100,60,0.6)';g.beginPath();g.arc(ex2,ey2,t*0.018,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,255,200,0.8)';g.beginPath();g.arc(ex2+t*0.01,ey2-t*0.01,t*0.008,0,Math.PI*2);g.fill();
+
+  // Bigotes
+  g.strokeStyle='rgba(255,255,255,0.5)';g.lineWidth=0.7;
+  const nx=hx+(fv?t*0.04:t*0.17), ny=hy+(fv?t*0.07:0);
+  [[-t*0.05,t*0.04],[0,0],[t*0.05,t*0.04]].forEach(([dy,dx])=>{
+    g.beginPath();g.moveTo(nx,ny+dy);g.lineTo(nx+t*0.13,ny+dy+dx);g.stroke();
+  });
+  g.restore();
+}
+
+// ── SOLDADO ESPAÑOL con 4 direcciones ─────────────────────────
+function drawSoldier(g,x,y,S,frame,dir){
+  const t=S, bob=Math.sin(frame*0.16)*t*0.03, sw=Math.sin(frame*0.16)*t*0.08;
+  g.save(); g.translate(x,y);
+  if(dir==='left') g.scale(-1,1);
+
+  g.fillStyle='rgba(0,0,0,0.18)';g.beginPath();g.ellipse(0,t*0.44,t*0.2,t*0.06,0,0,Math.PI*2);g.fill();
+
+  // Piernas
+  g.fillStyle='#4a3060';
+  g.beginPath();g.roundRect(-t*0.13,t*0.1+sw,t*0.12,t*0.28,2);g.fill();
+  g.beginPath();g.roundRect(t*0.01,t*0.1-sw,t*0.12,t*0.28,2);g.fill();
+  g.fillStyle='#1a1008';
+  g.beginPath();g.ellipse(-t*0.08,t*0.38+sw,t*0.1,t*0.05,0,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(t*0.08,t*0.38-sw,t*0.1,t*0.05,0,0,Math.PI*2);g.fill();
+
+  // Capa roja
+  g.fillStyle='rgba(155,25,15,0.85)';
+  g.beginPath();g.moveTo(-t*0.15,-t*0.12);g.quadraticCurveTo(-t*0.3,t*0.06,-t*0.26,t*0.26+bob);g.lineTo(-t*0.15,t*0.14);g.closePath();g.fill();
+
+  // Armadura
+  const ag=g.createLinearGradient(-t*0.17,-t*0.14,t*0.17,t*0.14);
+  ag.addColorStop(0,'#aaa');ag.addColorStop(0.4,'#ccc');ag.addColorStop(1,'#888');
+  g.fillStyle=ag;g.beginPath();g.roundRect(-t*0.17,-t*0.14,t*0.34,t*0.28,4);g.fill();
+  g.strokeStyle='rgba(200,200,200,0.35)';g.lineWidth=0.8;
+  g.beginPath();g.moveTo(-t*0.17,-t*0.02);g.lineTo(t*0.17,-t*0.02);g.stroke();
+
+  // Escudo (si mira al frente o de espaldas)
+  if(dir==='down'||dir==='up'){
+    g.fillStyle='#6a3010';g.beginPath();g.arc(-t*0.32,t*0.02,t*0.1,0,Math.PI*2);g.fill();
+    g.strokeStyle='#c8a030';g.lineWidth=1.2;g.beginPath();g.arc(-t*0.32,t*0.02,t*0.1,0,Math.PI*2);g.stroke();
+    g.beginPath();g.arc(-t*0.32,t*0.02,t*0.06,0,Math.PI*2);g.stroke();
+  }
+
+  // Brazo der con espada
+  g.fillStyle='#999';g.beginPath();g.roundRect(t*0.17,-t*0.1+bob,t*0.13,t*0.24,3);g.fill();
+  g.save();g.translate(t*0.27,-t*0.08+bob);g.rotate(bob>0?-0.15:0.15);
+  g.strokeStyle='#e0e0e0';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.lineTo(0,-t*0.32);g.stroke();
+  g.strokeStyle='#9a7020';g.lineWidth=3;g.beginPath();g.moveTo(-t*0.07,0);g.lineTo(t*0.07,0);g.stroke();
+  g.restore();
+
+  // Cabeza
+  g.fillStyle='#f0c878';g.beginPath();g.arc(0,-t*0.3,t*0.2,0,Math.PI*2);g.fill();
+
+  // Yelmo morión
+  const hg=g.createLinearGradient(-t*0.2,-t*0.52,t*0.2,-t*0.28);
+  hg.addColorStop(0,'#888');hg.addColorStop(0.5,'#aaa');hg.addColorStop(1,'#666');
+  g.fillStyle=hg;g.beginPath();g.arc(0,-t*0.44,t*0.22,Math.PI,0);g.fill();
+  g.fillRect(-t*0.22,-t*0.45,t*0.44,t*0.1);
+  g.fillStyle='#999';g.beginPath();g.moveTo(-t*0.04,-t*0.54);g.quadraticCurveTo(0,-t*0.68,t*0.04,-t*0.54);g.closePath();g.fill();
+  // Penacho
+  g.fillStyle='rgba(200,30,20,0.9)';
+  for(let p=0;p<5;p++){g.beginPath();g.arc(-t*0.06+p*t*0.03,-t*0.56,t*0.014,0,Math.PI*2);g.fill();}
+  g.strokeStyle='rgba(180,20,10,0.7)';g.lineWidth=1.2;
+  g.beginPath();g.moveTo(-t*0.06,-t*0.56);for(let p=0;p<5;p++)g.lineTo(-t*0.06+p*t*0.03,-t*0.6+(p%2)*t*0.05);g.stroke();
+  // Visera
+  g.strokeStyle='#666';g.lineWidth=1.5;g.beginPath();g.moveTo(-t*0.22,-t*0.38);g.lineTo(t*0.22,-t*0.38);g.stroke();
+
+  // Cara
+  g.fillStyle='#1a1008';
+  if(dir!=='up'){
+    g.beginPath();g.arc(-t*0.07,-t*0.32,t*0.025,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(t*0.07,-t*0.32,t*0.025,0,Math.PI*2);g.fill();
+    if(dir==='down'){g.strokeStyle='#8a5020';g.lineWidth=1;g.beginPath();g.arc(0,-t*0.24,t*0.055,0.2,Math.PI-0.2);g.stroke();}
+  }
+  g.restore();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LÓGICA DEL JUEGO
+
+// ═══════════════════════════════════════════════════════════════
+
+function launchMiniGame(type){
+  startPhase(type, MG_CONFIG[type], 0);
+}
+
+function startPhase(type, cfg, phaseIdx){
+  const phase = cfg.phases[phaseIdx];
+  const W=480, H=320, CELL=32;
+  const COLS=Math.floor(W/CELL), ROWS=Math.floor(H/CELL);
+
+  // Grid
+  const grid=[];
+  for(let r=0;r<ROWS;r++){ grid[r]=[]; for(let c=0;c<COLS;c++) grid[r][c]=0; }
+  for(let c=0;c<COLS;c++){ grid[0][c]=1; grid[ROWS-1][c]=1; }
+  for(let r=0;r<ROWS;r++){ grid[r][0]=1; grid[r][COLS-1]=1; }
+
+  // Obstáculos
+  const obsCount = 5 + phaseIdx*3;
+  let obs=0, tries=0;
+  while(obs<obsCount && tries<500){
+    const r=1+Math.floor(Math.random()*(ROWS-2));
+    const c=1+Math.floor(Math.random()*(COLS-2));
+    if((r>3||c>3) && grid[r][c]===0){ grid[r][c]=1; obs++; }
+    tries++;
+  }
+
+  // Flood-fill desde (1,1) para saber qué celdas son accesibles
+  const reachable=[];
+  {
+    const visited=Array.from({length:ROWS},()=>new Array(COLS).fill(false));
+    const queue=[[1,1]]; visited[1][1]=true;
+    while(queue.length){
+      const [cr,cc]=queue.shift();
+      if(grid[cr][cc]===0) reachable.push({r:cr,c:cc});
+      for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
+        const nr2=cr+dr,nc2=cc+dc;
+        if(nr2>=0&&nr2<ROWS&&nc2>=0&&nc2<COLS&&!visited[nr2][nc2]&&grid[nr2][nc2]===0){
+          visited[nr2][nc2]=true; queue.push([nr2,nc2]);
+        }
+      }
+    }
+    // Si hay muy pocas celdas accesibles, reducir obstáculos
+    if(reachable.length < phase.items + phase.enemies + 5){
+      // Quitar obstáculos hasta tener suficiente espacio
+      for(let r2=1;r2<ROWS-1&&reachable.length<phase.items+phase.enemies+10;r2++){
+        for(let c2=1;c2<COLS-1;c2++){
+          if(grid[r2][c2]===1&&(r2>2||c2>2)){
+            grid[r2][c2]=0; reachable.push({r:r2,c:c2});
+          }
+        }
+      }
+    }
+  }
+
+  // Barajar las celdas accesibles para distribución aleatoria
+  for(let i=reachable.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [reachable[i],reachable[j]]=[reachable[j],reachable[i]];
+  }
+  let reachIdx=0;
+  const freeCell=()=>reachable[reachIdx++%reachable.length]||{r:1,c:1};
+
+  // Items con emoji variado por fase
+  const items=[];
+  for(let i=0;i<phase.items;i++){
+    const p=freeCell();
+    const emoji = phase.foods
+      ? phase.foods[i % phase.foods.length]
+      : cfg.itemEmoji;
+    items.push({...p, collected:false, px:p.c*CELL+CELL/2, py:p.r*CELL+CELL/2, emoji});
+  }
+
+  // Jugador — esquina libre
+  const ps=freeCell();
+  const player={ r:ps.r, c:ps.c, px:ps.c*CELL+CELL/2, py:ps.r*CELL+CELL/2,
+                 dir:'down', vx:0, vy:0, frame:0 };
+
+  // Enemigos en esquinas opuestas
+  const enemies=[];
+  for(let i=0;i<phase.enemies;i++){
+    const ep=freeCell();
+    enemies.push({ px:ep.c*CELL+CELL/2, py:ep.r*CELL+CELL/2,
+                   r:ep.r, c:ep.c, vx:0, vy:0,
+                   moveTimer:0, frame:0,
+                   dir: ['up','down','left','right'][Math.floor(Math.random()*4)] });
+  }
+
+  MG={
+    type,cfg,phaseIdx,W,H,CELL,COLS,ROWS,grid,items,player,enemies,
+    score:0, timeLeft:phase.time, running:true,
+    animId:null, timerInterval:null,
+    targetCell:null, inputDir:{r:0,c:0},
+    frame:0,
+    graceTime:3.0,   // segundos de invulnerabilidad al inicio
+    graceActive:true,
+  };
+
+  // UI
+  const lbl = cfg.phases.length>1 ? ` — ${phase.label}` : '';
+  document.getElementById('mg-title').textContent = cfg.title+lbl;
+  document.getElementById('mg-sub').textContent   = cfg.sub;
+  document.getElementById('mg-time').textContent  = phase.time;
+  document.getElementById('mg-time').classList.remove('danger');
+  document.getElementById('mg-score').textContent = '0';
+  document.getElementById('mg-total').textContent = phase.items;
+  document.getElementById('mg-timer-bar').style.width='100%';
+  document.getElementById('mg-timer-bar').classList.remove('danger');
+  document.getElementById('mg-result').classList.remove('show');
+  document.getElementById('minigame-overlay').classList.add('show');
+
+  const maxW=Math.min(480,window.innerWidth-24);
+  const cvs=document.getElementById('mg-canvas');
+  cvs.style.width=maxW+'px'; cvs.style.height=(H*maxW/W)+'px';
+
+  // Timer — empieza tras el periodo de gracia
+  MG.timerInterval=setInterval(()=>{
+    if(!MG.running) return;
+    if(MG.graceActive) return; // pausar cuenta atrás durante gracia
+    MG.timeLeft--;
+    document.getElementById('mg-time').textContent=MG.timeLeft;
+    const pct=MG.timeLeft/phase.time*100;
+    document.getElementById('mg-timer-bar').style.width=pct+'%';
+    if(MG.timeLeft<=10){
+      document.getElementById('mg-timer-bar').classList.add('danger');
+      document.getElementById('mg-time').classList.add('danger');
+    }
+    if(MG.timeLeft<=0) endMiniGame(false);
+  },1000);
+
+  // Teclado
+  const DIRS={
+    ArrowUp:{r:-1,c:0,dir:'up'},   ArrowDown:{r:1,c:0,dir:'down'},
+    ArrowLeft:{r:0,c:-1,dir:'left'},ArrowRight:{r:0,c:1,dir:'right'},
+    w:{r:-1,c:0,dir:'up'},s:{r:1,c:0,dir:'down'},
+    a:{r:0,c:-1,dir:'left'},d:{r:0,c:1,dir:'right'},
+  };
+  MG.onKey=(e)=>{
+    if(!MG.running) return;
+    const d=DIRS[e.key];
+    if(d){ e.preventDefault(); MG.inputDir={r:d.r,c:d.c}; MG.player.dir=d.dir; }
+  };
+  MG.onKeyUp=()=>{ MG.inputDir={r:0,c:0}; };
+  document.addEventListener('keydown',MG.onKey);
+  document.addEventListener('keyup',MG.onKeyUp);
+
+  // Touch
+  cvs.ontouchstart=cvs.onpointerdown=(e)=>{
+    if(!MG.running) return;
+    e.preventDefault();
+    const rect=cvs.getBoundingClientRect();
+    const sx=W/rect.width, sy=H/rect.height;
+    const cx=((e.touches?.[0]?.clientX??e.clientX)-rect.left)*sx;
+    const cy2=((e.touches?.[0]?.clientY??e.clientY)-rect.top)*sy;
+    const p=MG.player;
+    const dx=cx-p.px, dy=cy2-p.py;
+    if(Math.abs(dx)>Math.abs(dy)) MG.player.dir=dx>0?'right':'left';
+    else MG.player.dir=dy>0?'down':'up';
+    const tc=Math.floor(cx/CELL), tr=Math.floor(cy2/CELL);
+    if(tr>=0&&tr<ROWS&&tc>=0&&tc<COLS) MG.targetCell={r:tr,c:tc};
+  };
+
+  // Game loop con interpolación suave
+  const SPEED=4.5; // celdas/seg — más lento = más suave
+  let lastT2=0;
+  function loop(t){
+    if(!MG||!MG.running) return;
+    MG.animId=requestAnimationFrame(loop);
+    const dt=Math.min((t-lastT2)/1000,0.05);
+    lastT2=t;
+    MG.frame++;
+
+    // ── Periodo de gracia (3 seg) ──
+    if(MG.graceActive){
+      MG.graceTime -= dt;
+      if(MG.graceTime <= 0){
+        MG.graceActive = false;
+        // Alejar enemigos del jugador si están muy cerca al arrancar
+        for(const en of MG.enemies){
+          const dx=en.px-MG.player.px, dy=en.py-MG.player.py;
+          if(Math.sqrt(dx*dx+dy*dy) < MG.CELL*3){
+            const fc=freeCell_safe();
+            en.px=fc.c*MG.CELL+MG.CELL/2;
+            en.py=fc.r*MG.CELL+MG.CELL/2;
+            en.r=fc.r; en.c=fc.c;
+            en.targetPx=en.px; en.targetPy=en.py;
+          }
+        }
+      }
+    }
+
+    const p=MG.player;
+    const spd=SPEED*CELL;
+
+    // ── Movimiento jugador suave ──
+    let targetVx=0, targetVy=0;
+    if(MG.inputDir.r!==0||MG.inputDir.c!==0){
+      // Verificar colisión en dirección
+      const nx=p.px+MG.inputDir.c*CELL*0.6, ny=p.py+MG.inputDir.r*CELL*0.6;
+      const nr=Math.floor(ny/CELL), nc=Math.floor(nx/CELL);
+      if(MG.grid[nr]&&MG.grid[nr][nc]===0){
+        targetVx=MG.inputDir.c*spd; targetVy=MG.inputDir.r*spd;
+      }
+    }
+
+    if(MG.targetCell){
+      const {r:tr,c:tc}=MG.targetCell;
+      const tx=tc*CELL+CELL/2, ty=tr*CELL+CELL/2;
+      const dx=tx-p.px, dy=ty-p.py, dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<3){ p.px=tx; p.py=ty; MG.targetCell=null; targetVx=0; targetVy=0; }
+      else{
+        targetVx=(dx/dist)*spd; targetVy=(dy/dist)*spd;
+        const nx=p.px+targetVx*dt*0.8, ny=p.py+targetVy*dt*0.8;
+        const nr=Math.floor(ny/CELL), nc=Math.floor(nx/CELL);
+        if(MG.grid[nr]&&MG.grid[nr][nc]!==0) MG.targetCell=null;
+      }
+    }
+
+    // Lerp de velocidad — elimina brusquedad
+    const lerpF = 1 - Math.pow(0.01, dt);
+    p.vx += (targetVx - p.vx) * lerpF * 12;
+    p.vy += (targetVy - p.vy) * lerpF * 12;
+
+    // Aplicar movimiento con colisión continua
+    const newPx=p.px+p.vx*dt, newPy=p.py+p.vy*dt;
+    const margin=CELL*0.35;
+    const canX = canMove(newPx, p.py, margin);
+    const canY = canMove(p.px, newPy, margin);
+    if(canX){ p.px=newPx; } else { p.vx=0; }
+    if(canY){ p.py=newPy; } else { p.vy=0; }
+    p.r=Math.floor(p.py/CELL); p.c=Math.floor(p.px/CELL);
+    p.frame=MG.frame;
+
+    // ── Enemigos: persecución con pathfinding simple ──
+    for(const en of MG.enemies){
+      en.moveTimer-=dt;
+      if(en.moveTimer<=0 && !MG.graceActive){
+        en.moveTimer=0.28-phaseIdx*0.04; // más rápido en fases avanzadas
+        // Moverse hacia el jugador con algo de aleatoriedad
+        const dx=p.px-en.px, dy=p.py-en.py;
+        const possibleDirs=[];
+        if(Math.abs(dx)>Math.abs(dy)){
+          possibleDirs.push(dx>0?{r:0,c:1}:{r:0,c:-1},{r:-1,c:0},{r:1,c:0});
+        } else {
+          possibleDirs.push(dy>0?{r:1,c:0}:{r:-1,c:0},{r:0,c:-1},{r:0,c:1});
+        }
+        // Añadir algo de aleatoriedad para no quedarse atascado
+        if(Math.random()<0.25) possibleDirs.reverse();
+        for(const d of possibleDirs){
+          const nr=en.r+d.r, nc=en.c+d.c;
+          if(MG.grid[nr]&&MG.grid[nr][nc]===0){
+            en.r=nr; en.c=nc;
+            en.targetPx=nc*CELL+CELL/2; en.targetPy=nr*CELL+CELL/2;
+            // Actualizar dirección del sprite
+            if(d.r===0) en.dir=d.c>0?'right':'left';
+            else        en.dir=d.r>0?'down':'up';
+            break;
+          }
+        }
+      }
+      // Interpolar posición enemigo suavemente
+      if(en.targetPx!==undefined){
+        const edx=en.targetPx-en.px, edy=en.targetPy-en.py;
+        const eDist=Math.sqrt(edx*edx+edy*edy);
+        const eSpd=cfg.enemySpeed*CELL*dt;
+        if(eDist<eSpd||eDist<2){ en.px=en.targetPx; en.py=en.targetPy; }
+        else { en.px+=edx/eDist*eSpd; en.py+=edy/eDist*eSpd; }
+      }
+      en.frame=MG.frame;
+
+      // Colisión jugador-enemigo — solo activa después del grace period
+      if(!MG.graceActive){
+        const edx2=p.px-en.px, edy2=p.py-en.py;
+        if(Math.sqrt(edx2*edx2+edy2*edy2)<CELL*0.65){
+          endMiniGame(false); return;
+        }
+      }
+    }
+
+    // Recoger items
+    for(const item of MG.items){
+      if(item.collected) continue;
+      if(Math.abs(p.px-item.px)<CELL*0.68&&Math.abs(p.py-item.py)<CELL*0.68){
+        item.collected=true; MG.score++;
+        document.getElementById('mg-score').textContent=MG.score;
+        if(MG.score>=phase.items) endMiniGame(true);
+      }
+    }
+
+    drawMiniGame();
+  }
+  requestAnimationFrame(loop);
+}
+
+function freeCell_safe(){
+  const {grid,COLS,ROWS}=MG;
+  let r,c,t=0;
+  do{ r=1+Math.floor(Math.random()*(ROWS-2)); c=1+Math.floor(Math.random()*(COLS-2)); t++; }
+  while(grid[r][c]!==0 && t<300);
+  return {r,c};
+}
+
+function canMove(px, py, margin){
+  const {grid,CELL}=MG;
+  const corners=[
+    [px-margin, py-margin],[px+margin, py-margin],
+    [px-margin, py+margin],[px+margin, py+margin],
+  ];
+  for(const [cx,cy] of corners){
+    const r=Math.floor(cy/CELL), c=Math.floor(cx/CELL);
+    if(!grid[r]||grid[r][c]===undefined||grid[r][c]===1) return false;
+  }
+  return true;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DIBUJAR FRAME
+// ═══════════════════════════════════════════════════════════════
+function drawMiniGame(){
+  const cvs=document.getElementById('mg-canvas');
+  const g=cvs.getContext('2d');
+  const {W,H,CELL,COLS,ROWS,grid,items,player,enemies,cfg}=MG;
+
+  // Fondo
+  g.fillStyle=cfg.bgColor; g.fillRect(0,0,W,H);
+
+  // Suelo tablero ajedrez suave
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(grid[r][c]===0){
+      g.fillStyle=((r+c)%2===0)?cfg.floorColor:cfg.floorColor2;
+      g.fillRect(c*CELL+1,r*CELL+1,CELL-2,CELL-2);
+    }
+  }
+
+  // Paredes con relieve
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    if(grid[r][c]===1){
+      g.fillStyle=cfg.wallColor;
+      g.fillRect(c*CELL,r*CELL,CELL,CELL);
+      g.fillStyle='rgba(255,255,255,0.07)';
+      g.fillRect(c*CELL,r*CELL,CELL,3); g.fillRect(c*CELL,r*CELL,3,CELL);
+      g.fillStyle='rgba(0,0,0,0.3)';
+      g.fillRect(c*CELL,r*CELL+CELL-3,CELL,3); g.fillRect(c*CELL+CELL-3,r*CELL,3,CELL);
+    }
+  }
+
+  // Items con halo
+  const pulse=0.8+Math.sin(MG.frame*0.08)*0.2;
+  g.font=Math.round(CELL*0.55)+'px serif';
+  g.textAlign='center'; g.textBaseline='middle';
+  for(const item of items){
+    if(item.collected) continue;
+    const halo=g.createRadialGradient(item.px,item.py,0,item.px,item.py,CELL*0.65*pulse);
+    halo.addColorStop(0,'rgba(255,180,40,0.2)'); halo.addColorStop(1,'transparent');
+    g.fillStyle=halo; g.fillRect(item.c*CELL,item.r*CELL,CELL,CELL);
+    g.fillText(item.emoji||cfg.itemEmoji,item.px,item.py);
+  }
+
+  // Enemigos
+  for(const en of enemies){
+    if(MG.type==='barco') drawRat(g,en.px,en.py,CELL,en.frame,en.dir||'right');
+    else drawSoldier(g,en.px,en.py,CELL,en.frame,en.dir||'down');
+  }
+
+  // Jugador — parpadea durante el grace period
+  const showPlayer = !MG.graceActive || Math.floor(MG.frame/6)%2===0;
+  if(showPlayer){
+    drawHuman(g, player.px, player.py, player.dir, CELL, player.frame);
+  }
+
+  // Cuenta atrás de gracia
+  if(MG.graceActive){
+    const secs = Math.ceil(MG.graceTime);
+    g.save();
+    g.textAlign='center'; g.textBaseline='middle';
+    // Fondo semitransparente
+    g.fillStyle='rgba(0,0,0,0.55)';
+    g.beginPath(); g.roundRect(W/2-80, H/2-34, 160, 58, 10); g.fill();
+    // Número grande
+    g.font=`bold ${CELL*1.1}px 'Special Elite', monospace`;
+    g.fillStyle='rgba(255,210,50,0.95)';
+    g.fillText(secs, W/2, H/2-8);
+    // Texto
+    g.font=`10px 'Special Elite', monospace`;
+    g.fillStyle='rgba(240,220,160,0.75)';
+    g.fillText('PREPÁRATE…', W/2, H/2+18);
+    g.restore();
+  }
+
+  // HUD en canvas
+  const left=MG.cfg.phases[MG.phaseIdx].items-MG.score;
+  g.font='bold 11px monospace';
+  g.fillStyle='rgba(255,235,150,0.6)';
+  g.textAlign='right'; g.textBaseline='bottom';
+  g.fillText('Faltan: '+left,W-6,H-6);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  FIN Y CONTROL
+// ═══════════════════════════════════════════════════════════════
+function endMiniGame(won){
+  if(!MG||!MG.running) return;
+  MG.running=false;
+  clearInterval(MG.timerInterval);
+  cancelAnimationFrame(MG.animId);
+  document.removeEventListener('keydown',MG.onKey);
+  document.removeEventListener('keyup',MG.onKeyUp);
+
+  const cfg=MG.cfg, phaseIdx=MG.phaseIdx;
+  const hasMore=won&&(phaseIdx+1<cfg.phases.length);
+  const btns=document.getElementById('mg-btns');
+  btns.innerHTML='';
+
+  function mkBtn(label,cls,fn){
+    const b=document.createElement('button');
+    b.className='mg-result-btn'+(cls?' '+cls:'');
+    b.textContent=label;
+    b.onclick=fn; btns.appendChild(b);
+  }
+
+  if(hasMore){
+    document.getElementById('mg-res-icon').textContent='✅';
+    document.getElementById('mg-res-title').textContent=`FASE ${phaseIdx+1} COMPLETADA`;
+    document.getElementById('mg-res-title').className='mg-result-title win';
+    document.getElementById('mg-res-msg').textContent=
+      `Fase ${phaseIdx+1} de ${cfg.phases.length}. Siguiente: ${cfg.phases[phaseIdx+1].label}`;
+    MG._nextPhase=phaseIdx+1; MG._nextNode=null;
+    mkBtn('SIGUIENTE FASE →','',closeMiniGame);
+    mkBtn('Terminar la partida','secondary',()=>exitMiniGameToStats());
+  } else if(won){
+    // VICTORIA FINAL
+    document.getElementById('mg-res-icon').textContent=cfg.winIcon;
+    document.getElementById('mg-res-title').textContent=cfg.winTitle;
+    document.getElementById('mg-res-title').className='mg-result-title win';
+    document.getElementById('mg-res-msg').textContent=cfg.winMsg;
+    MG._nextNode=cfg.winNode; MG._nextPhase=null;
+    mkBtn('CONTINUAR LA HISTORIA','',closeMiniGame);
+    mkBtn('Ver mi progreso','secondary',()=>exitMiniGameToStats());
+  } else {
+    // DERROTA
+    document.getElementById('mg-res-icon').textContent=cfg.loseIcon;
+    document.getElementById('mg-res-title').textContent=cfg.loseTitle;
+    document.getElementById('mg-res-title').className='mg-result-title lose';
+    document.getElementById('mg-res-msg').textContent=cfg.loseMsg;
+    MG._nextNode=cfg.loseNode; MG._nextPhase=null;
+    mkBtn('VER MI FIN','',()=>closeMiniGame());
+    mkBtn('No ver mi fin y morir','secondary',()=>{
+      document.getElementById('minigame-overlay').classList.remove('show');
+      document.getElementById('mg-result').classList.remove('show');
+      document.getElementById('curtain').classList.remove('show');
+      typing=false; MG=null;
+      showGameOverImage(cfg.loseNode);
+    });
+    mkBtn('Jugar de nuevo','secondary',()=>{
+      const t2=MG.type,c2=MG.cfg,p2=MG.phaseIdx;
+      document.getElementById('mg-result').classList.remove('show');
+      startPhase(t2,c2,p2);
+    });
+    mkBtn('Continuar sin completar','danger',()=>{
+      document.getElementById('minigame-overlay').classList.remove('show');
+      document.getElementById('mg-result').classList.remove('show');
+      document.getElementById('curtain').classList.remove('show');
+      typing=false; MG=null;
+      goTo(cfg.winNode); // continúa como si hubiera ganado
+    });
+    mkBtn('Terminar la partida','danger',()=>exitMiniGameToStats());
+  }
+  document.getElementById('mg-result').classList.add('show');
+}
+
+// Cerrar minijuego y continuar al nodo siguiente
+function closeMiniGame(){
+  const nextNode=MG._nextNode, nextPhase=MG._nextPhase;
+  const type=MG.type, cfg=MG.cfg;
+  document.getElementById('mg-result').classList.remove('show');
+  document.getElementById('curtain').classList.remove('show');
+  typing=false;
+  if(nextPhase!==null&&nextPhase!==undefined){
+    startPhase(type,cfg,nextPhase);
+  } else {
+    document.getElementById('minigame-overlay').classList.remove('show');
+    MG=null;
+    if(nextNode) goTo(nextNode);
+  }
+}
+
+// Salir del minijuego y mostrar estadísticas
+function exitMiniGameToStats(){
+  document.getElementById('minigame-overlay').classList.remove('show');
+  document.getElementById('mg-result').classList.remove('show');
+  document.getElementById('curtain').classList.remove('show');
+  typing=false; MG=null;
+  showStats(false);
+}
+
+// Mostrar imagen dramática de game over del arcade y luego el nodo de muerte
+function showGameOverImage(deathNode){
+  const overlay=document.getElementById('gameover-screen');
+  // Mapa de nodos de muerte a texto evocador
+  const msgs={
+    'barco_caer_mar':   {icon:'🌊', title:'TRAGADO POR EL ATLÁNTICO', msg:'El océano se cerró sobre ti. Año 1535.'},
+    'querandies_no_colaborar': {icon:'🗡️', title:'AHORCADO EN LA PAMPA', msg:'Los españoles encontraron un árbol. El viento movió la hierba.'},
+  };
+  const d=msgs[deathNode]||{icon:'💀',title:'FIN',msg:'La historia siguió sin ti.'};
+  document.getElementById('go-icon').textContent=d.icon;
+  document.getElementById('go-title').textContent=d.title;
+  document.getElementById('go-text').textContent=d.msg;
+  overlay.classList.add('show');
+  setTimeout(()=>overlay.classList.add('dark'),100);
+  // Tras 3 seg ir al nodo de muerte
+  setTimeout(()=>{
+    overlay.classList.remove('dark');
+    setTimeout(()=>{
+      overlay.classList.remove('show');
+      goTo(deathNode);
+    },500);
+  },3000);
+}
+// ═══════════════════════════════════════════════════════════════
+//  FULLSCREEN
+// ═══════════════════════════════════════════════════════════════
+function enterFullscreen(){
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+  if(req) req.call(el);
+  document.getElementById('fs-overlay').classList.remove('show');
+  document.getElementById('fs-btn').textContent = '✕ SALIR COMPLETO';
+}
+
+function skipFullscreen(){
+  document.getElementById('fs-overlay').classList.remove('show');
+}
+
+function toggleFullscreen(){
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+  if(isFs){
+    const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+    if(ex) ex.call(document);
+    document.getElementById('fs-btn').textContent = '⛶ PANTALLA COMPLETA';
+  } else {
+    enterFullscreen();
+    document.getElementById('fs-btn').textContent = '✕ SALIR COMPLETO';
+  }
+}
+
+// Escuchar cambios de fullscreen
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
+document.addEventListener('mozfullscreenchange', onFsChange);
+function onFsChange(){
+  const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+  document.getElementById('fs-btn').textContent = isFs ? '✕ SALIR COMPLETO' : '⛶ PANTALLA COMPLETA';
+}
+
+// Tecla F para fullscreen, ESC ya lo maneja el navegador
+document.addEventListener('keydown', e => {
+  if(e.key === 'f' || e.key === 'F'){
+    toggleFullscreen();
+  }
+});
+</script>
+</body>
+</html>
